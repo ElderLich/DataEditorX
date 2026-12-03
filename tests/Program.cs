@@ -62,6 +62,7 @@ internal static class Program
             VerifyDockedMetadataLayout(root);
             VerifyReferenceCompletions(root);
             VerifyLegacyMetadataWithoutExtraControls(root);
+            VerifyDarkCardEditor(root, db);
             ThemeSwitchTests.Run();
             VerifyThemeReadability();
             ThemePaletteTests.Run();
@@ -475,6 +476,64 @@ internal static class Program
         dialog.DialogResult = DialogResult.Cancel;
         Assert(ThemeManager.CurrentProfileName == savedProfile, "Cancel must leave the saved theme unchanged");
         Console.WriteLine("PASS: live theme previews update without saving; Cancel preserves the active theme.");
+    }
+
+    private static void VerifyDarkCardEditor(string root, string db)
+    {
+        using var form = new DataEditForm(root) { Opacity = 0, ShowInTaskbar = false };
+        form.InitControl(new DataConfig(Path.Combine(root, "languages/cardinfo_english.txt")));
+        form.Show();
+        form.Open(db);
+        DataEditorX.Language.LanguageHelper.LoadFormLabels(Path.Combine(root, "languages/language_english.txt"));
+        DataEditorX.Language.LanguageHelper.SetFormLabel(form);
+        var list = Control<ListView>(form, "lv_cardlist");
+        var rule = Control<ComboBox>(form, "cb_cardrule");
+        var name = Control<TextBox>(form, "tb_cardname");
+        var search = Control<Button>(form, "btn_serach");
+        var light = ThemeManager.LightPalette;
+        var dark = ThemeManager.DarkPalette;
+        var native = light.Clone();
+        native.UsesOriginalColors = true;
+        ThemeManager.ApplyControlTree(form, native);
+        var originalFont = form.Font;
+        var originalBorder = name.BorderStyle;
+        list.Items.Cast<ListViewItem>().Single(i => i.Text == "120000010").Selected = true;
+        name.Text = "Unsaved Rush edit";
+        ThemeManager.ApplyControlTree(form, dark);
+        Application.DoEvents();
+        Assert(!list.GridLines && list.OwnerDraw && list.Items[0].BackColor == dark.ListEvenBackColor,
+            "Dark card lists need themed headers, striped rows and a quiet empty area");
+        Assert(rule.DrawMode == DrawMode.OwnerDrawFixed && rule.BackColor == dark.InputBackColor &&
+            search.FlatStyle == FlatStyle.Flat && search.FlatAppearance.BorderColor == dark.BorderColor,
+            "Dark field selectors and actions must use the active palette");
+        Assert(form.Font.Equals(System.Drawing.SystemFonts.MessageBoxFont) && rule.Font.Equals(form.Font),
+            "Dark card editor fields must inherit the Windows interface font");
+        Assert(Contrast(dark.TextColor, dark.InputBackColor) >= 4.5 && Contrast(dark.MutedTextColor, dark.HeaderBackColor) >= 4.5,
+            "Dark field and secondary text must remain readable");
+        VerifyCardLabels(form, "Dark");
+        var markers = Control<FlowLayoutPanel>(form, "pl_markers").Controls;
+        for (int i = 0; i < 9; i++)
+            Assert(markers[i].Left == markers[i % 3].Left && markers[i].Top == markers[i / 3 * 3].Top,
+                "Link markers must retain their compass positions after a theme switch");
+        Assert(form.GetCard().id == 120000010 && name.Text == "Unsaved Rush edit", "Applying Dark must preserve the open card and edits");
+        string output = Environment.GetEnvironmentVariable("DATAEDITORX_LAYOUT_PREVIEW_DIR");
+        if (!string.IsNullOrEmpty(output))
+        {
+            Directory.CreateDirectory(output);
+            using var bitmap = new System.Drawing.Bitmap(form.Width, form.Height);
+            form.DrawToBitmap(bitmap, new System.Drawing.Rectangle(0, 0, form.Width, form.Height));
+            bitmap.Save(Path.Combine(output, "Dark-Rush.png"));
+        }
+        ThemeManager.ApplyControlTree(form, light);
+        Assert(list.BackColor == light.InputBackColor && list.Items[0].BackColor == light.ListEvenBackColor &&
+            rule.BackColor == light.InputBackColor && search.FlatAppearance.BorderColor == light.BorderColor,
+            "Switching back to Light must recolor the active card and actions immediately");
+        ThemeManager.ApplyControlTree(form, native);
+        Assert(list.GridLines && !list.OwnerDraw && rule.DrawMode == DrawMode.Normal &&
+            search.FlatStyle == FlatStyle.Standard && name.BorderStyle == originalBorder && form.Font.Equals(originalFont),
+            "Returning to native colors must restore the original controls and font");
+        Assert(name.Text == "Unsaved Rush edit", "Leaving Dark must preserve edits");
+        Console.WriteLine("PASS: dark card editor styling, text contrast, layout and theme switching preserve Rush edits.");
     }
 
     private static void VerifyThemeReadability()

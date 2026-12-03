@@ -12,7 +12,7 @@ namespace DataEditorX
         private bool changingProfile;
         private readonly Panel preview = new() { Dock = DockStyle.Fill, Padding = new Padding(12) };
         private readonly Label previewTitle = new() { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft };
-        private readonly ListView previewCards = new() { Dock = DockStyle.Fill, View = View.Details, FullRowSelect = true, HideSelection = false };
+        private readonly DListView previewCards = new() { Dock = DockStyle.Fill, View = View.Details, FullRowSelect = true, HideSelection = false };
         private readonly FastColoredTextBoxNS.FastColoredTextBoxEx previewCode = new()
         {
             Dock = DockStyle.Fill, ReadOnly = true, Language = FastColoredTextBoxNS.Language.Lua,
@@ -186,11 +186,6 @@ namespace DataEditorX
             ThemeManager.ApplyControlTree(preview, palette);
             previewTitle.Text = palette.Name + " — Preview";
             previewTitle.BackColor = palette.HeaderBackColor;
-            foreach (ListViewItem item in previewCards.Items)
-            {
-                item.BackColor = item.Index % 2 == 0 ? palette.ListEvenBackColor : palette.ListOddBackColor;
-                item.ForeColor = palette.TextColor;
-            }
             preview.Invalidate(true);
         }
 

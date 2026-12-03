@@ -238,7 +238,9 @@ namespace DataEditorX.Config
             ApplyControlTree(control, CurrentPalette);
         }
 
-        public static void ApplyListViewItems(ListView listView)
+        public static void ApplyListViewItems(ListView listView) => ApplyListViewItems(listView, CurrentPalette);
+
+        internal static void ApplyListViewItems(ListView listView, ThemePalette palette)
         {
             if (listView == null)
             {
@@ -247,11 +249,13 @@ namespace DataEditorX.Config
 
             foreach (ListViewItem item in listView.Items)
             {
-                ApplyListViewItem(item);
+                ApplyListViewItem(item, palette);
             }
         }
 
-        public static void ApplyListViewItem(ListViewItem item)
+        public static void ApplyListViewItem(ListViewItem item) => ApplyListViewItem(item, CurrentPalette);
+
+        internal static void ApplyListViewItem(ListViewItem item, ThemePalette palette)
         {
             if (item == null)
             {
@@ -259,14 +263,14 @@ namespace DataEditorX.Config
             }
 
             int index = item.Tag is int sourceIndex ? sourceIndex : item.Index;
-            Color backColor = ListItemBackColor(index);
+            Color backColor = index % 2 == 0 ? palette.ListEvenBackColor : palette.ListOddBackColor;
             item.BackColor = backColor;
-            item.ForeColor = CurrentTextColor;
+            item.ForeColor = palette.TextColor;
 
             foreach (ListViewItem.ListViewSubItem subItem in item.SubItems)
             {
                 subItem.BackColor = backColor;
-                subItem.ForeColor = CurrentTextColor;
+                subItem.ForeColor = palette.TextColor;
             }
         }
 
@@ -308,6 +312,8 @@ namespace DataEditorX.Config
             {
                 ApplyControlTree(child, palette);
             }
+            ApplyControlChrome(control, state, palette);
+            if (control is DListView list) list.ApplyPalette(palette);
         }
 
         private static ControlThemeState CreateControlState(Control control)
@@ -327,9 +333,65 @@ namespace DataEditorX.Config
             {
                 state.UseVisualStyleBackColor = buttonBase.UseVisualStyleBackColor;
                 state.HasUseVisualStyleBackColor = true;
+                state.FlatStyle = buttonBase.FlatStyle;
+                state.BorderColor = buttonBase.FlatAppearance.BorderColor;
             }
+            if (control is ComboBox combo) state.DrawMode = combo.DrawMode;
+            if (control is TextBox input) state.BorderStyle = input.BorderStyle;
+            if (NativeTheme.Supports(control))
+                control.HandleCreated += (_, _) =>
+                {
+                    if (state.ChromePalette != null) NativeTheme.Apply(control, state.ChromePalette);
+                };
 
             return state;
+        }
+
+        private static void ApplyControlChrome(Control control, ControlThemeState state, ThemePalette palette)
+        {
+            bool styled = !palette.UsesOriginalColors && !SystemInformation.HighContrast;
+            var previous = state.ChromePalette;
+            if (!styled && previous == null) return;
+            state.ChromePalette = styled ? palette : null;
+            switch (control)
+            {
+                case DataEditForm editor:
+                    editor.ApplyInterfaceFont(styled);
+                    break;
+                case ButtonBase button:
+                    button.FlatStyle = styled ? FlatStyle.Flat : state.FlatStyle;
+                    button.FlatAppearance.BorderColor = styled ? palette.BorderColor : state.BorderColor;
+                    break;
+                case ComboBox combo when combo.DropDownStyle == ComboBoxStyle.DropDownList && state.DrawMode == DrawMode.Normal:
+                    if (styled != (previous != null))
+                    {
+                        if (styled) combo.DrawItem += DrawComboItem;
+                        else combo.DrawItem -= DrawComboItem;
+                        combo.DrawMode = styled ? DrawMode.OwnerDrawFixed : DrawMode.Normal;
+                    }
+                    break;
+                case TextBox input when state.BorderStyle != BorderStyle.None:
+                    input.BorderStyle = styled ? BorderStyle.FixedSingle : state.BorderStyle;
+                    break;
+            }
+            if (control.IsHandleCreated && NativeTheme.Supports(control) &&
+                ((previous?.IsDark == true) != (state.ChromePalette?.IsDark == true) || control is Form))
+                NativeTheme.Apply(control, state.ChromePalette);
+        }
+
+        private static void DrawComboItem(object sender, DrawItemEventArgs e)
+        {
+            var combo = (ComboBox)sender;
+            bool selected = e.State.HasFlag(DrawItemState.Selected) && !e.State.HasFlag(DrawItemState.ComboBoxEdit);
+            var palette = ControlStates.GetValue(combo, CreateControlState).ChromePalette;
+            Color back = selected ? palette.SelectionBackColor : combo.BackColor;
+            Color fore = combo.Enabled ? combo.ForeColor : palette.MutedTextColor;
+            using var brush = new SolidBrush(back);
+            e.Graphics.FillRectangle(brush, e.Bounds);
+            string text = e.Index < 0 ? combo.Text : combo.GetItemText(combo.Items[e.Index]);
+            TextRenderer.DrawText(e.Graphics, text, combo.Font, e.Bounds, fore,
+                TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+            e.DrawFocusRectangle();
         }
 
         private static void ApplyPaletteControl(Control control, ControlThemeState state, ThemePalette palette)
@@ -656,6 +718,11 @@ namespace DataEditorX.Config
             public Color ForeColor { get; init; }
             public bool UseVisualStyleBackColor { get; set; }
             public bool HasUseVisualStyleBackColor { get; set; }
+            public ThemePalette ChromePalette { get; set; }
+            public DrawMode DrawMode { get; set; }
+            public FlatStyle FlatStyle { get; set; }
+            public Color BorderColor { get; set; }
+            public BorderStyle BorderStyle { get; set; }
         }
 
         private sealed class ToolStripThemeState

@@ -89,6 +89,8 @@ namespace DataEditorX
             RegexOptions.Multiline);
 
         Image cover;
+        static readonly Font InterfaceFont = SystemFonts.MessageBoxFont;
+        Font originalInterfaceFont;
         Panel cardFields;
         Panel metadataColumn;
         bool arrangingMetadata;
@@ -125,6 +127,7 @@ namespace DataEditorX
             ygopath = new YgoPath(Application.StartupPath);
             InitPath(datapath);
             InitializeComponent();
+            originalInterfaceFont = Font;
             InitializeMetadataLayout();
             lv_cardlist.SizeChanged += DataEditFormSizeChanged;
             DockStateChanged += (_, _) =>
@@ -367,6 +370,15 @@ namespace DataEditorX
                 InitComboBox(cb_cardlevel, datacfg.dicCardLevels);
                 InitCheckPanel(pl_cardtype, datacfg.dicCardTypes);
                 InitCheckPanel(pl_markers, datacfg.dicLinkMarkers);
+                // Link arrows occupy fixed compass positions even when a theme changes the check glyph size.
+                for (int i = 0; i < pl_markers.Controls.Count; i++)
+                {
+                    Control cell = pl_markers.Controls[i];
+                    cell.AutoSize = false;
+                    cell.Size = new Size(15, 15);
+                    if (cell is CheckBox marker) marker.CheckAlign = ContentAlignment.MiddleCenter;
+                    pl_markers.SetFlowBreak(cell, i % 3 == 2);
+                }
                 InitCheckPanel(pl_category, datacfg.dicCardcategorys);
                 InitComboBox(cb_setname1, setcodes, setnames);
                 InitComboBox(cb_setname2, setcodes, setnames);
@@ -779,7 +791,7 @@ namespace DataEditorX
                     }
 
                     _ = items[j].SubItems.Add(mcard.name);
-                    ThemeManager.ApplyListViewItem(items[j]);
+                    lv_cardlist.ApplyItemColors(items[j]);
                 }
                 lv_cardlist.Items.AddRange(items);
             }
@@ -2272,6 +2284,7 @@ namespace DataEditorX
         }
         void DataEditFormSizeChanged(object sender, EventArgs e)
         {
+            ch_cardname.Width = Math.Max(0, lv_cardlist.ClientSize.Width - ch_cardcode.Width);
             int previousRows = maxRow;
             int firstIndex = (page - 1) * previousRows;
             int selectedIndex = lv_cardlist.SelectedItems.Count > 0
@@ -2333,6 +2346,7 @@ namespace DataEditorX
                 mf.GetCodeConfig().SetNames(d);
                 mf.GetCodeConfig().InitAutoMenus();
                 InitControl(datacfg);
+                ApplyTheme();
                 tb_setcode1.Text = setcode.ToString("x");
             }
         }
@@ -2433,7 +2447,22 @@ namespace DataEditorX
             ThemeManager.ThemePalette palette = ThemeManager.CurrentPalette;
             ThemeManager.ApplyControlTree(this);
             pl_image.BackColor = palette.UsesOriginalColors ? SystemColors.ButtonHighlight : palette.InputBackColor;
-            ThemeManager.ApplyListViewItems(lv_cardlist);
+        }
+
+        internal void ApplyInterfaceFont(bool styled)
+        {
+            Font wanted = styled ? InterfaceFont : originalInterfaceFont;
+            if (Font.Equals(wanted)) return;
+            Font = wanted;
+            // These controls have explicit SimSun fonts in the original designer.
+            foreach (Control control in new Control[] { cb_cardrule, cb_cardattribute, cb_cardlevel,
+                cb_cardrace, cb_setname1, cb_setname2, cb_setname3, cb_setname4, pl_markers,
+                pl_cardtype, pl_category, lb_scripttext })
+                control.Font = wanted;
+            lb_cardalias.Height = tb_cardalias.Height;
+            lb_cardcode.Height = tb_cardcode.Height;
+            ArrangeMetadata();
+            if (lv_cardlist.IsHandleCreated) DataEditFormSizeChanged(lv_cardlist, EventArgs.Empty);
         }
     }
 }
