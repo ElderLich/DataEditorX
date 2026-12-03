@@ -67,6 +67,17 @@
 #####################################################
 
 ========== RushDuel ==========
+●any RushDuel.ActionOnNextSelfDrawPhaseEnd(any hint, any e, any player, any operation)
+下次自己的抽卡阶段结束时追加处理
+Parameters:
+  hint: any
+  e: any
+  player: any
+  operation: any
+Returns:
+  any - Return contract has not been reviewed; inspect the source below.
+Source: Rush/Utilities/RDAction.lua:627
+
 ●any RushDuel.AddCodeFusionMaterial(any codes, any funcs, any code)
 融合素材 - 卡名
 Parameters:
@@ -82,7 +93,7 @@ Source: Rush/Utilities/RDFusion.lua:76
 Parameters:
   card: Card - Card whose script mentions these passcodes.
   ...: int|table - Passcodes or flat tables of passcodes.
-Source: Rush/Utilities/RDBase.lua:244
+Source: Rush/Utilities/RDBase.lua:279
 
 ●any RushDuel.AddContinuousEffect(any c, ... any)
 添加永续效果列表
@@ -92,6 +103,20 @@ Parameters:
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
 Source: Rush/Utilities/RDContinuous.lua:5
+
+●any RushDuel.AddFieldToGraveSpecialSummonProcedure(any card, any desc, any filter, any location, any count, any value, any position)
+添加手卡特殊召唤手续: 把场上的卡送去墓地
+Parameters:
+  card: any
+  desc: any
+  filter: any
+  location: any
+  count: any
+  value: any
+  position: any
+Returns:
+  any - Return contract has not been reviewed; inspect the source below.
+Source: Rush/Utilities/RDSummon.lua:485
 
 ●any RushDuel.AddFuncFusionMaterial(any codes, any funcs, any func)
 融合素材 - 条件
@@ -281,7 +306,7 @@ Parameters:
   code: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDFunction.lua:241
+Source: Rush/Utilities/RDFunction.lua:251
 
 ●any RushDuel.AdvanceCheckCondition(any e, any tp, any eg, any ep, any ev, any re, any r, any rp)
 TODO document.
@@ -365,7 +390,7 @@ Source: Rush/Utilities/RDSummon.lua:303
 异画卡: 复制Lua代码
 Parameters:
   code: int - Source card passcode.
-Source: Rush/Utilities/RDBase.lua:68
+Source: Rush/Utilities/RDBase.lua:69
 
 ●any RushDuel.AnnounceCodes(any player, any codes)
 让玩家从多个卡名中宣言一个
@@ -374,7 +399,7 @@ Parameters:
   codes: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDFunction.lua:200
+Source: Rush/Utilities/RDFunction.lua:210
 
 ●any RushDuel.AnnounceFusionMaterialCode(any player, any card, any target)
 宣言融合素材的卡名
@@ -384,7 +409,7 @@ Parameters:
   target: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDFusion.lua:653
+Source: Rush/Utilities/RDFusion.lua:657
 
 ●void RushDuel.AttachAtkDef(Effect e, Card card, int|function|nil atk, int|function|nil def, [int reset], [bool forced])
 赋予: 攻守升降
@@ -869,7 +894,7 @@ Parameters:
   range: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDBase.lua:73
+Source: Rush/Utilities/RDBase.lua:74
 
 ●any RushDuel.CanRecover(any desc, any player, any recover, any break_effect)
 可选操作: 回复
@@ -882,7 +907,7 @@ Returns:
   any - Return contract has not been reviewed; inspect the source below.
 Source: Rush/Utilities/RDAction.lua:606
 
-●any RushDuel.CanRitualSummon(any desc, any type, any matfilter, any spfilter, any exfilter, any s_range, any o_range, any mat_check, any mat_move, any e, any tp, any break_effect, any including_self, any self_leave)
+●Card|nil RushDuel.CanRitualSummon(any desc, any type, any matfilter, any spfilter, any exfilter, any s_range, any o_range, any mat_check, any mat_move, any e, any tp, int pos, any break_effect, any including_self, any self_leave)
 可以进行仪式召唤
 Parameters:
   desc: any
@@ -896,12 +921,29 @@ Parameters:
   mat_move: any
   e: any
   tp: any
+  pos: int - Allowed summon positions.
   break_effect: any
   including_self: any
   self_leave: any
 Returns:
-  any - No reliable completion contract in the stock environment because of the unresolved card reference.
-Source: Rush/Utilities/RDRitual.lua:416
+  Card|nil - Chosen Ritual Monster, or nil if the player declines or there is no route.
+Source: Rush/Utilities/RDRitual.lua:417
+
+●Card|nil RushDuel.CanRitualSummonWithMaterial(any desc, any type, Card|Group mat, any spfilter, function mat_move, any e, any tp, int pos, any break_effect)
+可以进行仪式召唤, 使用指定的素材 (全部)
+Parameters:
+  desc: any
+  type: any
+  mat: Card|Group - Previously selected materials.
+  spfilter: any
+  mat_move: function - Called with tp, mat and e.
+  e: any
+  tp: any
+  pos: int - Allowed summon positions.
+  break_effect: any
+Returns:
+  Card|nil - Chosen Ritual Monster, or nil when declined or unavailable.
+Source: Rush/Utilities/RDRitual.lua:442
 
 ●Group|nil RushDuel.CanSelect(any desc, any hint, any player, any group, any check, any min, any max, ... any)
 可以选择卡片组 (功能整合)
@@ -1146,7 +1188,7 @@ Parameters:
   funcs: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDFunction.lua:217
+Source: Rush/Utilities/RDFunction.lua:227
 
 ●any RushDuel.CheckFusionMaterialsStep(any c, any mg, any sg, any fc, any sub, any fun1, any fun2, ... any)
 TODO document.
@@ -1161,7 +1203,7 @@ Parameters:
   ...: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDFunction.lua:224
+Source: Rush/Utilities/RDFunction.lua:234
 
 ●any RushDuel.CheckRitualMaterial(any tp, any rc, any type, any mat, any gc)
 仪式召唤 - 检测仪式素材
@@ -1173,7 +1215,7 @@ Parameters:
   gc: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:155
+Source: Rush/Utilities/RDRitual.lua:156
 
 ●any RushDuel.CheckUnionEquip(any e, any c, any ec)
 检查是否可以同盟装备
@@ -1210,7 +1252,7 @@ Parameters:
   e: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:440
+Source: Rush/Utilities/RDCondition.lua:444
 
 ●any RushDuel.ConditionSummonOrSpecialSummonMainPhase(any e)
 通用条件: 这张卡召唤·特殊召唤的自己主要阶段
@@ -1218,7 +1260,7 @@ Parameters:
   e: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:436
+Source: Rush/Utilities/RDCondition.lua:440
 
 ●any RushDuel.ConditionSummonTurn(any e)
 通用条件: 这张卡召唤的回合
@@ -1226,7 +1268,7 @@ Parameters:
   e: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:432
+Source: Rush/Utilities/RDCondition.lua:436
 
 ●any RushDuel.ConfirmCardFilter(any c)
 仪式召唤 - 确认素材过滤
@@ -1234,7 +1276,7 @@ Parameters:
   c: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:219
+Source: Rush/Utilities/RDRitual.lua:220
 
 ●any RushDuel.ContactFusionCondition(any e, any c)
 接触融合术: 条件
@@ -2255,7 +2297,7 @@ Parameters:
   limit: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDBase.lua:136
+Source: Rush/Utilities/RDBase.lua:149
 
 ●Effect RushDuel.CreateFusionEffect(Card card, [function|nil matfilter], [function|nil spfilter], [function|nil exfilter], [int s_range], [int o_range], [function|nil mat_check], [function mat_move], [function|nil target_action], [function|nil operation_action], [function|nil limit_action], [int sum_pos], [bool including_self], [bool self_leave])
 创建效果: 融合术/结合 召唤
@@ -2313,7 +2355,7 @@ Parameters:
   reset: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDBase.lua:152
+Source: Rush/Utilities/RDBase.lua:165
 
 ●any RushDuel.CreateLimitAttackCountEffect(any e, any desc, any count, any player, any s_range, any o_range, any reset)
 创建限制: 只能攻击宣言X次
@@ -2343,10 +2385,10 @@ Parameters:
   operation2: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDBase.lua:182
+Source: Rush/Utilities/RDBase.lua:195
 
 ●any RushDuel.CreateMultiChooseEffect3(any card, any condition, any cost, any hint1, any target1, any operation1, any hint2, any target2, any operation2, any hint3, any target3, any operation3)
-创建效果: 选择效果
+创建效果: 选择效果 (3项)
 Parameters:
   card: any
   condition: any
@@ -2362,7 +2404,23 @@ Parameters:
   operation3: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDBase.lua:204
+Source: Rush/Utilities/RDBase.lua:217
+
+●any RushDuel.CreateMultiChooseEffectSpell(any card, any condition, any cost, any hint1, any target1, any operation1, any hint2, any target2, any operation2)
+创建效果: 选择效果 (魔法)
+Parameters:
+  card: any
+  condition: any
+  cost: any
+  hint1: any
+  target1: any
+  operation1: any
+  hint2: any
+  target2: any
+  operation2: any
+Returns:
+  any - Return contract has not been reviewed; inspect the source below.
+Source: Rush/Utilities/RDBase.lua:244
 
 ●any RushDuel.CreateNoBattleDamageEffect(any e, any desc, any player, any s_range, any o_range, any reset)
 创建限制: 不会受到战斗伤害
@@ -2451,7 +2509,7 @@ Parameters:
   value: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDBase.lua:123
+Source: Rush/Utilities/RDBase.lua:136
 
 ●any RushDuel.CreateRaceCannotAttackEffect(any e, any desc, any race, any player, any s_range, any o_range, any reset)
 创建限制: 不能用某些种族攻击
@@ -2467,7 +2525,7 @@ Returns:
   any - Return contract has not been reviewed; inspect the source below.
 Source: Rush/Utilities/RDLimit.lua:45
 
-●Effect RushDuel.CreateRitualEffect(Card card, int type, [function|nil matfilter], [function|nil spfilter], [function|nil exfilter], [int s_range], [int o_range], [function|nil mat_check], [function mat_move], [function|nil target_action], [function|nil operation_action], [function|nil limit_action], [bool including_self], [bool self_leave])
+●Effect RushDuel.CreateRitualEffect(Card card, int type, [function|nil matfilter], [function|nil spfilter], [function|nil exfilter], [int s_range], [int o_range], [function|nil mat_check], [function mat_move], [function|nil target_action], [function|nil operation_action], [function|nil limit_action], [int sum_pos], [bool including_self], [bool self_leave])
 创建效果: 仪式术/仪式 召唤
 Parameters:
   card: Card - Card receiving the unregistered summoning Effect.
@@ -2482,6 +2540,7 @@ Parameters:
   target_action: function|nil optional - Additional target-stage action; not called for chk==0.
   operation_action: function|nil optional - Additional resolution callback (e,tp,eg,ep,ev,re,r,rp,materials,summon_card) after the executor returns; not proof of a positive summon count.
   limit_action: function|nil optional - Runs after resolution cleanup even when no candidate remains.
+  sum_pos: int optional - Allowed summon positions, used for both the legality check and the summon. Defaults to POS_FACEUP.
   including_self: bool optional - Require the handler among selected materials; default false.
   self_leave: bool optional - Exclude the handler from materials and account for its departure when checking zones; default false.
 Returns:
@@ -2500,7 +2559,7 @@ Parameters:
   forced: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDBase.lua:163
+Source: Rush/Utilities/RDBase.lua:176
 
 ●any RushDuel.CreateTripleTribute(any source, any card, any desc, any value, any forced)
 三重解放 (临时处理方法)
@@ -2593,7 +2652,7 @@ Source: Rush/Utilities/RDLegend.lua:63
 Parameters:
   card: Card - Card receiving the marker.
   reset: int - Reset flags for the marker effect.
-Source: Rush/Utilities/RDMaximum.lua:123
+Source: Rush/Utilities/RDMaximum.lua:173
 
 ●any RushDuel.EnableUnionFusion(any card, any desc)
 可以进行同盟融合术
@@ -2644,11 +2703,12 @@ Returns:
   Group|nil - Selected materials when execution reaches the return statement.
 Source: Rush/Utilities/RDFusion.lua:457
 
-●Card|nil,Group|nil RushDuel.ExecuteRitualSummon(Effect e, int tp, int type, table list, int chkf, Card|nil gc, function mat_move, [bool cancelable])
+●Card|nil,Group|nil RushDuel.ExecuteRitualSummon(Effect e, int tp, int pos, int type, table list, int chkf, Card|nil gc, function mat_move, [bool cancelable])
 仪式召唤 - 进行仪式召唤
 Parameters:
   e: Effect - Source effect.
   tp: int - Selecting and summoning player.
+  pos: int - Summon position mask used when preparing the route.
   type: int - RITUAL_* material comparison mode matching the prepared route list.
   list: table - Prepared material-route entries from the matching Get*SummonData helper.
   chkf: int - Check flags from the route builder.
@@ -2658,7 +2718,43 @@ Parameters:
 Returns:
   Card|nil - Chosen summon candidate, or nil on permitted monster-selection cancellation; not a success count.
   Group|nil - Selected materials when execution reaches the return statement.
-Source: Rush/Utilities/RDRitual.lua:262
+Source: Rush/Utilities/RDRitual.lua:263
+
+●any RushDuel.FieldToGraveSpecialSummonCondition(any filter, any count, any location)
+TODO document.
+Parameters:
+  filter: any
+  count: any
+  location: any
+Returns:
+  any - Return contract has not been reviewed; inspect the source below.
+Source: Rush/Utilities/RDSummon.lua:492
+
+●any RushDuel.FieldToGraveSpecialSummonOperation(any e, any tp, any eg, any ep, any ev, any re, any r, any rp, any c)
+TODO document.
+Parameters:
+  e: any
+  tp: any
+  eg: any
+  ep: any
+  ev: any
+  re: any
+  r: any
+  rp: any
+  c: any
+Returns:
+  any - Return contract has not been reviewed; inspect the source below.
+Source: Rush/Utilities/RDSummon.lua:515
+
+●any RushDuel.FieldToGraveSpecialSummonTarget(any filter, any count, any location)
+TODO document.
+Parameters:
+  filter: any
+  count: any
+  location: any
+Returns:
+  any - Return contract has not been reviewed; inspect the source below.
+Source: Rush/Utilities/RDSummon.lua:502
 
 ●function RushDuel.Filter(function filter, ... any)
 带有额外参数的过滤器
@@ -2721,7 +2817,7 @@ Parameters:
   ...: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDBase.lua:293
+Source: Rush/Utilities/RDBase.lua:328
 
 ●any RushDuel.FlatTable(... any)
 抹平表
@@ -2729,7 +2825,7 @@ Parameters:
   ...: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDBase.lua:278
+Source: Rush/Utilities/RDBase.lua:313
 
 ●any RushDuel.FusionCheckLocation(any e, any self_leave, any extra)
 判断条件: 怪兽区域判断
@@ -2740,6 +2836,14 @@ Parameters:
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
 Source: Rush/Utilities/RDFusion.lua:512
+
+●any RushDuel.FusionConfirmFilter(any c)
+需要给对方确认的素材
+Parameters:
+  c: any
+Returns:
+  any - Return contract has not been reviewed; inspect the source below.
+Source: Rush/Utilities/RDFusion.lua:620
 
 ●any RushDuel.FusionMaterialFilter(any c, any filter, any e)
 融合召唤 - 素材过滤
@@ -2933,7 +3037,7 @@ Parameters:
   mat: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDFusion.lua:624
+Source: Rush/Utilities/RDFusion.lua:628
 
 ●any RushDuel.FusionToDeckBottom(any tp, any mat)
 素材去向: 卡组下面
@@ -2942,7 +3046,7 @@ Parameters:
   mat: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDFusion.lua:632
+Source: Rush/Utilities/RDFusion.lua:636
 
 ●any RushDuel.FusionToGrave(any tp, any mat)
 素材去向: 墓地
@@ -2951,7 +3055,7 @@ Parameters:
   mat: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDFusion.lua:620
+Source: Rush/Utilities/RDFusion.lua:624
 
 ●any RushDuel.GetAnnouncableFusionMaterialCodes(any card, any target)
 获取可以宣言的融合素材的卡名
@@ -2960,7 +3064,7 @@ Parameters:
   target: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDFusion.lua:641
+Source: Rush/Utilities/RDFusion.lua:645
 
 ●any RushDuel.GetAttachEffects(any card, any code)
 获取附加的效果
@@ -2969,7 +3073,7 @@ Parameters:
   code: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDBase.lua:256
+Source: Rush/Utilities/RDBase.lua:291
 
 ●any RushDuel.GetBaseAttackOnDestroy(any c)
 获取被破坏时的基础攻击力
@@ -2987,6 +3091,14 @@ Returns:
   any - Return contract has not been reviewed; inspect the source below.
 Source: Rush/Utilities/RDFunction.lua:178
 
+●any RushDuel.GetBaseDefenseOnDestroy(any c)
+获取被破坏时的基础守备力
+Parameters:
+  c: any
+Returns:
+  any - Return contract has not been reviewed; inspect the source below.
+Source: Rush/Utilities/RDFunction.lua:199
+
 ●any RushDuel.GetDeckBottomGroup(any player, any count)
 获取卡组底的N张卡
 Parameters:
@@ -3003,7 +3115,7 @@ Parameters:
   code: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDBase.lua:268
+Source: Rush/Utilities/RDBase.lua:303
 
 ●any RushDuel.GetFusionSummonData(any e, any tp, any pos, any matfilter, any spfilter, any exfilter, any s_range, any o_range, any including_self, any self_leave, any except, any effect)
 融合召唤 - 获取融合素材与融合怪兽
@@ -3042,7 +3154,7 @@ Parameters:
   mat: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:146
+Source: Rush/Utilities/RDRitual.lua:147
 
 ●any RushDuel.GetRitualMaterialGetter(any type)
 仪式召唤 - 素材数值参考
@@ -3050,13 +3162,14 @@ Parameters:
   type: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:82
+Source: Rush/Utilities/RDRitual.lua:83
 
-●any RushDuel.GetRitualSummonData(any e, any tp, any type, any matfilter, any spfilter, any exfilter, any s_range, any o_range, any including_self, any self_leave, any except, any effect)
+●any RushDuel.GetRitualSummonData(any e, any tp, any pos, any type, any matfilter, any spfilter, any exfilter, any s_range, any o_range, any including_self, any self_leave, any except, any effect)
 仪式召唤 - 获取仪式素材与仪式怪兽
 Parameters:
   e: any
   tp: any
+  pos: any
   type: any
   matfilter: any
   spfilter: any
@@ -3069,7 +3182,7 @@ Parameters:
   effect: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:223
+Source: Rush/Utilities/RDRitual.lua:224
 
 ●any RushDuel.GetRitualTypeValue(any c, any type)
 仪式召唤 - 数值合计参考
@@ -3078,7 +3191,7 @@ Parameters:
   type: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:70
+Source: Rush/Utilities/RDRitual.lua:71
 
 ●int RushDuel.GetSZoneCount(int player, int max)
 获取可用的魔法与陷阱区域数量
@@ -3104,7 +3217,7 @@ Parameters:
   code: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDFunction.lua:251
+Source: Rush/Utilities/RDFunction.lua:261
 
 ●any RushDuel.GroupAllCount(any group, any filter, any count, ... any)
 条件: 卡片组全部满足条件与数量
@@ -3115,7 +3228,7 @@ Parameters:
   ...: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:427
+Source: Rush/Utilities/RDCondition.lua:431
 
 ●any RushDuel.GroupBor(any g, any func, ... any)
 对卡片组里的全部卡片作位或运算
@@ -3299,7 +3412,7 @@ Parameters:
   target: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:184
+Source: Rush/Utilities/RDCondition.lua:188
 
 ●any RushDuel.IsCanAttachAttackAll(any card, any value)
 条件: 可否赋予效果 - 全体攻击
@@ -3308,7 +3421,7 @@ Parameters:
   value: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:273
+Source: Rush/Utilities/RDCondition.lua:277
 
 ●any RushDuel.IsCanAttachAttackNotChainTrap(any card)
 条件: 可否赋予效果 - 攻击宣言时, 对方不能把陷阱卡发动
@@ -3316,7 +3429,7 @@ Parameters:
   card: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:341
+Source: Rush/Utilities/RDCondition.lua:345
 
 ●any RushDuel.IsCanAttachBattleIndes(any card, any value)
 条件: 可否赋予效果 - 战斗破坏抗性
@@ -3325,7 +3438,7 @@ Parameters:
   value: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:306
+Source: Rush/Utilities/RDCondition.lua:310
 
 ●any RushDuel.IsCanAttachCannotToDeckEffect(any card, any value)
 条件: 可否赋予效果 - 不会因效果回到手卡
@@ -3334,7 +3447,7 @@ Parameters:
   value: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:331
+Source: Rush/Utilities/RDCondition.lua:335
 
 ●any RushDuel.IsCanAttachCannotToHandEffect(any card, any value)
 条件: 可否赋予效果 - 不会因效果回到手卡
@@ -3343,7 +3456,7 @@ Parameters:
   value: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:321
+Source: Rush/Utilities/RDCondition.lua:325
 
 ●any RushDuel.IsCanAttachCannotTrigger(any card)
 条件: 可否赋予效果 - 不能发动效果
@@ -3351,7 +3464,7 @@ Parameters:
   card: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:350
+Source: Rush/Utilities/RDCondition.lua:354
 
 ●any RushDuel.IsCanAttachDirectAttack(any card)
 条件: 可否赋予效果 - 直接攻击
@@ -3359,7 +3472,7 @@ Parameters:
   card: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:239
+Source: Rush/Utilities/RDCondition.lua:243
 
 ●any RushDuel.IsCanAttachDisableContinuous(any card)
 条件: 可否赋予效果 - 永续效果无效化
@@ -3367,7 +3480,7 @@ Parameters:
   card: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:346
+Source: Rush/Utilities/RDCondition.lua:350
 
 ●any RushDuel.IsCanAttachDoubleTribute(any card, any value)
 条件: 可否赋予效果 - 双重解放
@@ -3376,7 +3489,7 @@ Parameters:
   value: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:277
+Source: Rush/Utilities/RDCondition.lua:281
 
 ●any RushDuel.IsCanAttachEffectIndes(any card, any player, any value)
 条件: 可否赋予效果 - 效果破坏抗性
@@ -3386,7 +3499,7 @@ Parameters:
   value: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:316
+Source: Rush/Utilities/RDCondition.lua:320
 
 ●any RushDuel.IsCanAttachExtraAttack(any card, any value)
 条件: 可否赋予效果 - 多次攻击
@@ -3395,7 +3508,7 @@ Parameters:
   value: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:247
+Source: Rush/Utilities/RDCondition.lua:251
 
 ●any RushDuel.IsCanAttachExtraAttackMonster(any card, any value)
 条件: 可否赋予效果 - 多次攻击 (怪兽限定)
@@ -3404,7 +3517,7 @@ Parameters:
   value: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:260
+Source: Rush/Utilities/RDCondition.lua:264
 
 ●any RushDuel.IsCanAttachOpponentTribute(any card, any player, any flag)
 条件: 可否赋予效果 - 使用对方的怪兽解放
@@ -3414,7 +3527,7 @@ Parameters:
   flag: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:299
+Source: Rush/Utilities/RDCondition.lua:303
 
 ●any RushDuel.IsCanAttachPierce(any card)
 条件: 可否赋予效果 - 贯通
@@ -3422,7 +3535,7 @@ Parameters:
   card: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:243
+Source: Rush/Utilities/RDCondition.lua:247
 
 ●any RushDuel.IsCanAttachTripleTribute(any card, any value)
 条件: 可否赋予效果 - 三重解放
@@ -3431,7 +3544,7 @@ Parameters:
   value: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:288
+Source: Rush/Utilities/RDCondition.lua:292
 
 ●any RushDuel.IsCanAttack(any card)
 条件: 可以攻击
@@ -3439,7 +3552,7 @@ Parameters:
   card: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:231
+Source: Rush/Utilities/RDCondition.lua:235
 
 ●any RushDuel.IsCanBeDoubleFusionMaterial(any card, any code)
 条件: 是否可以作为2只数量的融合术素材
@@ -3457,7 +3570,7 @@ Parameters:
   rc: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:111
+Source: Rush/Utilities/RDRitual.lua:112
 
 ●bool RushDuel.IsCanBeSpecialSummoned(Card card, Effect effect, int player, int position)
 条件: 可否特殊召唤
@@ -3477,7 +3590,7 @@ Parameters:
   code: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:162
+Source: Rush/Utilities/RDCondition.lua:166
 
 ●any RushDuel.IsCanBeUnionFusionMaterial2(any card, any code1, any code2)
 条件: 是否可以作为2只不同卡名的融合术素材
@@ -3487,7 +3600,7 @@ Parameters:
   code2: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:173
+Source: Rush/Utilities/RDCondition.lua:177
 
 ●any RushDuel.IsCanChangeAttackTarget(any card)
 条件: 可以改变攻击对象
@@ -3495,7 +3608,7 @@ Parameters:
   card: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:394
+Source: Rush/Utilities/RDCondition.lua:398
 
 ●any RushDuel.IsCanChangeCode(any card, any code)
 条件: 可以改变卡名
@@ -3532,7 +3645,7 @@ Parameters:
   race: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:355
+Source: Rush/Utilities/RDCondition.lua:359
 
 ●any RushDuel.IsCanDoubleTribute(any card, any target)
 条件: 是否可以使用双重解放
@@ -3541,7 +3654,7 @@ Parameters:
   target: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:380
+Source: Rush/Utilities/RDCondition.lua:384
 
 ●bool RushDuel.IsCanFusionSummon(any e, any tp, any pos, any matfilter, any spfilter, any exfilter, any s_range, any o_range, any mat_check, any including_self, any self_leave, any except)
 判断条件: 是否可以进行融合召唤
@@ -3562,11 +3675,12 @@ Returns:
   bool - Whether at least one supported summon route exists.
 Source: Rush/Utilities/RDFusion.lua:528
 
-●bool RushDuel.IsCanRitualSummon(any e, any tp, any type, any matfilter, any spfilter, any exfilter, any s_range, any o_range, any mat_check, any including_self, any self_leave, any except)
+●bool RushDuel.IsCanRitualSummon(any e, any tp, any pos, any type, any matfilter, any spfilter, any exfilter, any s_range, any o_range, any mat_check, any including_self, any self_leave, any except)
 判断条件: 是否可以进行仪式召唤
 Parameters:
   e: any
   tp: any
+  pos: any
   type: any
   matfilter: any
   spfilter: any
@@ -3579,7 +3693,7 @@ Parameters:
   except: any
 Returns:
   bool - Whether at least one supported summon route exists.
-Source: Rush/Utilities/RDRitual.lua:339
+Source: Rush/Utilities/RDRitual.lua:340
 
 ●any RushDuel.IsDefense(any card, any def)
 条件: 守备力为 def
@@ -3631,7 +3745,7 @@ Parameters:
   code: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:235
+Source: Rush/Utilities/RDCondition.lua:239
 
 ●any RushDuel.IsHasContinuousEffect(any card)
 条件: 是否拥有永续效果
@@ -3715,7 +3829,7 @@ Parameters:
   expect: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:422
+Source: Rush/Utilities/RDCondition.lua:426
 
 ●any RushDuel.IsPlayerCanActivateTrap(any player)
 条件: 玩家是否能够发动陷阱卡
@@ -3723,7 +3837,7 @@ Parameters:
   player: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:413
+Source: Rush/Utilities/RDCondition.lua:417
 
 ●any RushDuel.IsPlayerCanActivateTrapBattle(any player)
 条件: 玩家是否能够在战斗阶段发动陷阱卡
@@ -3731,7 +3845,7 @@ Parameters:
   player: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:417
+Source: Rush/Utilities/RDCondition.lua:421
 
 ●any RushDuel.IsPlayerCanUseRaceAttack(any player, any race)
 条件: 玩家是否能够使用特定种族进行攻击
@@ -3740,7 +3854,7 @@ Parameters:
   race: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:400
+Source: Rush/Utilities/RDCondition.lua:404
 
 ●any RushDuel.IsPlayerDrawInThisTurn(any player)
 条件: 玩家在这个回合有抽卡
@@ -3774,7 +3888,7 @@ Parameters:
   atk: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:222
+Source: Rush/Utilities/RDCondition.lua:226
 
 ●any RushDuel.IsPreviousAttackAbove(any card, any atk)
 条件: 位置变化前的攻击力大于
@@ -3783,7 +3897,7 @@ Parameters:
   atk: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:226
+Source: Rush/Utilities/RDCondition.lua:230
 
 ●any RushDuel.IsPreviousAttribute(any card, any attr)
 条件: 位置变化前的属性
@@ -3792,7 +3906,7 @@ Parameters:
   attr: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:202
+Source: Rush/Utilities/RDCondition.lua:206
 
 ●any RushDuel.IsPreviousCode(any card, any code)
 条件: 位置变化前的类型
@@ -3801,7 +3915,7 @@ Parameters:
   code: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:194
+Source: Rush/Utilities/RDCondition.lua:198
 
 ●any RushDuel.IsPreviousControler(any card, any player)
 条件: 位置变化前的控制者
@@ -3810,7 +3924,7 @@ Parameters:
   player: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:190
+Source: Rush/Utilities/RDCondition.lua:194
 
 ●any RushDuel.IsPreviousLevel(any card, any level)
 条件: 位置变化前的等级
@@ -3819,7 +3933,7 @@ Parameters:
   level: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:210
+Source: Rush/Utilities/RDCondition.lua:214
 
 ●any RushDuel.IsPreviousLevelAbove(any card, any level)
 条件: 位置变化前的等级大于
@@ -3828,7 +3942,7 @@ Parameters:
   level: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:214
+Source: Rush/Utilities/RDCondition.lua:218
 
 ●any RushDuel.IsPreviousLevelBelow(any card, any level)
 条件: 位置变化前的等级小于
@@ -3837,7 +3951,7 @@ Parameters:
   level: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:218
+Source: Rush/Utilities/RDCondition.lua:222
 
 ●bool RushDuel.IsPreviousMaximumMode(Card card)
 条件: 离场前是否处于"极大模式"
@@ -3854,7 +3968,7 @@ Parameters:
   race: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:206
+Source: Rush/Utilities/RDCondition.lua:210
 
 ●any RushDuel.IsPreviousType(any card, any type)
 条件: 位置变化前的类型
@@ -3863,7 +3977,7 @@ Parameters:
   type: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:198
+Source: Rush/Utilities/RDCondition.lua:202
 
 ●any RushDuel.IsSameCode(any card1, any card2)
 条件: 是否为同名卡
@@ -3939,7 +4053,7 @@ Parameters:
   e: Effect - Effect whose handler is checked.
 Returns:
   bool|nil - Truthy when the Maximum marker and components are present.
-Source: Rush/Utilities/RDMaximum.lua:133
+Source: Rush/Utilities/RDMaximum.lua:183
 
 ●any RushDuel.MaximumMonster(any e, any c)
 TODO document.
@@ -3959,13 +4073,58 @@ Returns:
   any - Return contract has not been reviewed; inspect the source below.
 Source: Rush/Utilities/RDMaximum.lua:32
 
+●any RushDuel.MaximumRedirectCheck(any e, any tp, any eg, any ep, any ev, any re, any r, any rp)
+极大怪兽重定向
+Parameters:
+  e: any
+  tp: any
+  eg: any
+  ep: any
+  ev: any
+  re: any
+  r: any
+  rp: any
+Returns:
+  any - Return contract has not been reviewed; inspect the source below.
+Source: Rush/Utilities/RDMaximum.lua:139
+
+●any RushDuel.MaximumRedirectCondition(any e, any tp, any eg, any ep, any ev, any re, any r, any rp)
+TODO document.
+Parameters:
+  e: any
+  tp: any
+  eg: any
+  ep: any
+  ev: any
+  re: any
+  r: any
+  rp: any
+Returns:
+  any - Return contract has not been reviewed; inspect the source below.
+Source: Rush/Utilities/RDMaximum.lua:154
+
+●any RushDuel.MaximumRedirectOperation(any e, any tp, any eg, any ep, any ev, any re, any r, any rp)
+TODO document.
+Parameters:
+  e: any
+  tp: any
+  eg: any
+  ep: any
+  ev: any
+  re: any
+  r: any
+  rp: any
+Returns:
+  any - Return contract has not been reviewed; inspect the source below.
+Source: Rush/Utilities/RDMaximum.lua:157
+
 ●any RushDuel.MaximumSummonCheck(any g)
 TODO document.
 Parameters:
   g: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDMaximum.lua:72
+Source: Rush/Utilities/RDMaximum.lua:89
 
 ●any RushDuel.MaximumSummonCondition(any left_code, any right_code)
 TODO document.
@@ -3974,10 +4133,10 @@ Parameters:
   right_code: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDMaximum.lua:75
+Source: Rush/Utilities/RDMaximum.lua:92
 
 ●any RushDuel.MaximumSummonFilter(any c, any e, any tp, any left_code, any right_code)
-TODO document.
+极大召唤手续
 Parameters:
   c: any
   e: any
@@ -3986,7 +4145,7 @@ Parameters:
   right_code: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDMaximum.lua:69
+Source: Rush/Utilities/RDMaximum.lua:86
 
 ●any RushDuel.MaximumSummonOperation(any left_code, any right_code)
 TODO document.
@@ -3995,7 +4154,7 @@ Parameters:
   right_code: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDMaximum.lua:100
+Source: Rush/Utilities/RDMaximum.lua:117
 
 ●any RushDuel.MaximumSummonTarget(any left_code, any right_code)
 TODO document.
@@ -4004,7 +4163,7 @@ Parameters:
   right_code: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDMaximum.lua:86
+Source: Rush/Utilities/RDMaximum.lua:103
 
 ●any RushDuel.MaximumSummonValue(any e, any c)
 TODO document.
@@ -4013,7 +4172,7 @@ Parameters:
   c: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDMaximum.lua:118
+Source: Rush/Utilities/RDMaximum.lua:135
 
 ●any RushDuel.MultiChooseEffectTarget(any target)
 TODO document.
@@ -4021,7 +4180,7 @@ Parameters:
   target: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDBase.lua:230
+Source: Rush/Utilities/RDBase.lua:265
 
 ●function RushDuel.NoCostCheck(function cost, int flag_effect)
 代价: 免除代价
@@ -4038,7 +4197,16 @@ Parameters:
   card: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDBase.lua:87
+Source: Rush/Utilities/RDBase.lua:88
+
+●any RushDuel.OnlySpecialSummonByEffect(any card, any filter)
+创建效果: 这张卡不用某个效果不能特殊召唤
+Parameters:
+  card: any
+  filter: any
+Returns:
+  any - Return contract has not been reviewed; inspect the source below.
+Source: Rush/Utilities/RDBase.lua:103
 
 ●any RushDuel.OverrideFunction()
 重载函数
@@ -4156,7 +4324,7 @@ Parameters:
   type: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:175
+Source: Rush/Utilities/RDRitual.lua:176
 
 ●any RushDuel.RitualCheckAdditionalAttack(any c, any rc)
 仪式召唤 - 使用攻击力
@@ -4165,7 +4333,7 @@ Parameters:
   rc: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:101
+Source: Rush/Utilities/RDRitual.lua:102
 
 ●any RushDuel.RitualCheckAdditionalLevel(any c, any rc)
 仪式召唤 - 使用等级
@@ -4174,7 +4342,7 @@ Parameters:
   rc: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:90
+Source: Rush/Utilities/RDRitual.lua:91
 
 ●any RushDuel.RitualChecker(any mg, any rc, any tp, any type, any gc)
 仪式召唤 - 仪式素材检测
@@ -4186,7 +4354,7 @@ Parameters:
   gc: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:193
+Source: Rush/Utilities/RDRitual.lua:194
 
 ●any RushDuel.RitualCheckLocation(any e, any self_leave, any extra)
 判断条件: 怪兽区域判断
@@ -4196,7 +4364,7 @@ Parameters:
   extra: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:320
+Source: Rush/Utilities/RDRitual.lua:321
 
 ●any RushDuel.RitualMaterialFilter(any c, any type, any filter, any e)
 仪式召唤 - 素材过滤
@@ -4207,9 +4375,9 @@ Parameters:
   e: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:128
+Source: Rush/Utilities/RDRitual.lua:129
 
-●any RushDuel.RitualOperation(any card, any type, any matfilter, any spfilter, any exfilter, any s_range, any o_range, any mat_check, any mat_move, any including_self, any self_leave, any action, any limit)
+●any RushDuel.RitualOperation(any card, any type, any matfilter, any spfilter, any exfilter, any s_range, any o_range, any mat_check, any mat_move, any including_self, any self_leave, any pos, any action, any limit)
 仪式召唤 - 处理
 Parameters:
   card: any
@@ -4223,18 +4391,20 @@ Parameters:
   mat_move: any
   including_self: any
   self_leave: any
+  pos: any
   action: any
   limit: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:368
+Source: Rush/Utilities/RDRitual.lua:369
 
-●any RushDuel.RitualSpecialSummonFilter(any c, any e, any tp, any type, any mat, any f, any gc, any chkf, any filter)
+●any RushDuel.RitualSpecialSummonFilter(any c, any e, any tp, any pos, any type, any mat, any f, any gc, any chkf, any filter)
 仪式召唤 - 仪式召唤的怪兽过滤
 Parameters:
   c: any
   e: any
   tp: any
+  pos: any
   type: any
   mat: any
   f: any
@@ -4243,9 +4413,9 @@ Parameters:
   filter: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:132
+Source: Rush/Utilities/RDRitual.lua:133
 
-●any RushDuel.RitualSummon(any type, any matfilter, any spfilter, any exfilter, any s_range, any o_range, any mat_check, any mat_move, any e, any tp, any break_effect, any including_self, any self_leave)
+●Card|nil RushDuel.RitualSummon(any type, any matfilter, any spfilter, any exfilter, any s_range, any o_range, any mat_check, any mat_move, any e, any tp, int pos, any break_effect, any including_self, any self_leave)
 强制进行仪式召唤
 Parameters:
   type: any
@@ -4258,14 +4428,15 @@ Parameters:
   mat_move: any
   e: any
   tp: any
+  pos: int - Allowed summon positions.
   break_effect: any
   including_self: any
   self_leave: any
 Returns:
-  any - No reliable completion contract in the stock environment because of the unresolved card reference.
-Source: Rush/Utilities/RDRitual.lua:395
+  Card|nil - Chosen Ritual Monster, or nil when no route exists.
+Source: Rush/Utilities/RDRitual.lua:396
 
-●any RushDuel.RitualTarget(any card, any type, any matfilter, any spfilter, any exfilter, any s_range, any o_range, any mat_check, any including_self, any self_leave, any action)
+●any RushDuel.RitualTarget(any card, any type, any matfilter, any spfilter, any exfilter, any s_range, any o_range, any mat_check, any including_self, any self_leave, any pos, any action)
 仪式召唤 - 目标
 Parameters:
   card: any
@@ -4278,10 +4449,11 @@ Parameters:
   mat_check: any
   including_self: any
   self_leave: any
+  pos: any
   action: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:346
+Source: Rush/Utilities/RDRitual.lua:347
 
 ●any RushDuel.RitualToDeck(any tp, any mat)
 素材去向: 卡组
@@ -4290,7 +4462,7 @@ Parameters:
   mat: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:445
+Source: Rush/Utilities/RDRitual.lua:481
 
 ●any RushDuel.RitualToDeckBottom(any tp, any mat)
 素材去向: 卡组下面
@@ -4299,7 +4471,7 @@ Parameters:
   mat: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:453
+Source: Rush/Utilities/RDRitual.lua:489
 
 ●any RushDuel.RitualToGrave(any tp, any mat)
 素材去向: 墓地
@@ -4308,7 +4480,7 @@ Parameters:
   mat: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:441
+Source: Rush/Utilities/RDRitual.lua:477
 
 ●any RushDuel.RitualTypeFilter(any c, any type)
 仪式召唤 - 类型素材过滤
@@ -4317,7 +4489,7 @@ Parameters:
   type: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:58
+Source: Rush/Utilities/RDRitual.lua:59
 
 ●Group|nil RushDuel.Select(int hint, int player, Group group, function|nil check, bool cancelable, int min, int max, ... any)
 选择卡片组 (功能整合)
@@ -4473,7 +4645,7 @@ Parameters:
   gc: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:165
+Source: Rush/Utilities/RDRitual.lua:166
 
 ●any RushDuel.SendDeckBottomToGraveAndExists(any player, any card_count, any filter, any count, any expect)
 操作: 从卡组下面把卡送去墓地
@@ -4678,7 +4850,7 @@ Parameters:
   hint: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDBase.lua:102
+Source: Rush/Utilities/RDBase.lua:115
 
 ●any RushDuel.SetFusionEffectParameter(any e)
 融合召唤 - 设置融合效果的额外参数
@@ -5169,6 +5341,17 @@ Source: Rush/Utilities/RDValue.lua:108
 #####################################################
 
 ========== RushDuel ==========
+●any RD.ActionOnNextSelfDrawPhaseEnd(any hint, any e, any player, any operation)
+下次自己的抽卡阶段结束时追加处理
+Parameters:
+  hint: any
+  e: any
+  player: any
+  operation: any
+Returns:
+  any - Return contract has not been reviewed; inspect the source below.
+Source: Rush/Utilities/RDAction.lua:627
+
 ●any RD.AddCodeFusionMaterial(any codes, any funcs, any code)
 融合素材 - 卡名
 Parameters:
@@ -5184,7 +5367,7 @@ Source: Rush/Utilities/RDFusion.lua:76
 Parameters:
   card: Card - Card whose script mentions these passcodes.
   ...: int|table - Passcodes or flat tables of passcodes.
-Source: Rush/Utilities/RDBase.lua:244
+Source: Rush/Utilities/RDBase.lua:279
 
 ●any RD.AddContinuousEffect(any c, ... any)
 添加永续效果列表
@@ -5194,6 +5377,20 @@ Parameters:
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
 Source: Rush/Utilities/RDContinuous.lua:5
+
+●any RD.AddFieldToGraveSpecialSummonProcedure(any card, any desc, any filter, any location, any count, any value, any position)
+添加手卡特殊召唤手续: 把场上的卡送去墓地
+Parameters:
+  card: any
+  desc: any
+  filter: any
+  location: any
+  count: any
+  value: any
+  position: any
+Returns:
+  any - Return contract has not been reviewed; inspect the source below.
+Source: Rush/Utilities/RDSummon.lua:485
 
 ●any RD.AddFuncFusionMaterial(any codes, any funcs, any func)
 融合素材 - 条件
@@ -5383,7 +5580,7 @@ Parameters:
   code: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDFunction.lua:241
+Source: Rush/Utilities/RDFunction.lua:251
 
 ●any RD.AdvanceCheckCondition(any e, any tp, any eg, any ep, any ev, any re, any r, any rp)
 TODO document.
@@ -5467,7 +5664,7 @@ Source: Rush/Utilities/RDSummon.lua:303
 异画卡: 复制Lua代码
 Parameters:
   code: int - Source card passcode.
-Source: Rush/Utilities/RDBase.lua:68
+Source: Rush/Utilities/RDBase.lua:69
 
 ●any RD.AnnounceCodes(any player, any codes)
 让玩家从多个卡名中宣言一个
@@ -5476,7 +5673,7 @@ Parameters:
   codes: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDFunction.lua:200
+Source: Rush/Utilities/RDFunction.lua:210
 
 ●any RD.AnnounceFusionMaterialCode(any player, any card, any target)
 宣言融合素材的卡名
@@ -5486,7 +5683,7 @@ Parameters:
   target: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDFusion.lua:653
+Source: Rush/Utilities/RDFusion.lua:657
 
 ●void RD.AttachAtkDef(Effect e, Card card, int|function|nil atk, int|function|nil def, [int reset], [bool forced])
 赋予: 攻守升降
@@ -5971,7 +6168,7 @@ Parameters:
   range: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDBase.lua:73
+Source: Rush/Utilities/RDBase.lua:74
 
 ●any RD.CanRecover(any desc, any player, any recover, any break_effect)
 可选操作: 回复
@@ -5984,7 +6181,7 @@ Returns:
   any - Return contract has not been reviewed; inspect the source below.
 Source: Rush/Utilities/RDAction.lua:606
 
-●any RD.CanRitualSummon(any desc, any type, any matfilter, any spfilter, any exfilter, any s_range, any o_range, any mat_check, any mat_move, any e, any tp, any break_effect, any including_self, any self_leave)
+●Card|nil RD.CanRitualSummon(any desc, any type, any matfilter, any spfilter, any exfilter, any s_range, any o_range, any mat_check, any mat_move, any e, any tp, int pos, any break_effect, any including_self, any self_leave)
 可以进行仪式召唤
 Parameters:
   desc: any
@@ -5998,12 +6195,29 @@ Parameters:
   mat_move: any
   e: any
   tp: any
+  pos: int - Allowed summon positions.
   break_effect: any
   including_self: any
   self_leave: any
 Returns:
-  any - No reliable completion contract in the stock environment because of the unresolved card reference.
-Source: Rush/Utilities/RDRitual.lua:416
+  Card|nil - Chosen Ritual Monster, or nil if the player declines or there is no route.
+Source: Rush/Utilities/RDRitual.lua:417
+
+●Card|nil RD.CanRitualSummonWithMaterial(any desc, any type, Card|Group mat, any spfilter, function mat_move, any e, any tp, int pos, any break_effect)
+可以进行仪式召唤, 使用指定的素材 (全部)
+Parameters:
+  desc: any
+  type: any
+  mat: Card|Group - Previously selected materials.
+  spfilter: any
+  mat_move: function - Called with tp, mat and e.
+  e: any
+  tp: any
+  pos: int - Allowed summon positions.
+  break_effect: any
+Returns:
+  Card|nil - Chosen Ritual Monster, or nil when declined or unavailable.
+Source: Rush/Utilities/RDRitual.lua:442
 
 ●Group|nil RD.CanSelect(any desc, any hint, any player, any group, any check, any min, any max, ... any)
 可以选择卡片组 (功能整合)
@@ -6248,7 +6462,7 @@ Parameters:
   funcs: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDFunction.lua:217
+Source: Rush/Utilities/RDFunction.lua:227
 
 ●any RD.CheckFusionMaterialsStep(any c, any mg, any sg, any fc, any sub, any fun1, any fun2, ... any)
 TODO document.
@@ -6263,7 +6477,7 @@ Parameters:
   ...: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDFunction.lua:224
+Source: Rush/Utilities/RDFunction.lua:234
 
 ●any RD.CheckRitualMaterial(any tp, any rc, any type, any mat, any gc)
 仪式召唤 - 检测仪式素材
@@ -6275,7 +6489,7 @@ Parameters:
   gc: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:155
+Source: Rush/Utilities/RDRitual.lua:156
 
 ●any RD.CheckUnionEquip(any e, any c, any ec)
 检查是否可以同盟装备
@@ -6312,7 +6526,7 @@ Parameters:
   e: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:440
+Source: Rush/Utilities/RDCondition.lua:444
 
 ●any RD.ConditionSummonOrSpecialSummonMainPhase(any e)
 通用条件: 这张卡召唤·特殊召唤的自己主要阶段
@@ -6320,7 +6534,7 @@ Parameters:
   e: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:436
+Source: Rush/Utilities/RDCondition.lua:440
 
 ●any RD.ConditionSummonTurn(any e)
 通用条件: 这张卡召唤的回合
@@ -6328,7 +6542,7 @@ Parameters:
   e: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:432
+Source: Rush/Utilities/RDCondition.lua:436
 
 ●any RD.ConfirmCardFilter(any c)
 仪式召唤 - 确认素材过滤
@@ -6336,7 +6550,7 @@ Parameters:
   c: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:219
+Source: Rush/Utilities/RDRitual.lua:220
 
 ●any RD.ContactFusionCondition(any e, any c)
 接触融合术: 条件
@@ -7357,7 +7571,7 @@ Parameters:
   limit: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDBase.lua:136
+Source: Rush/Utilities/RDBase.lua:149
 
 ●Effect RD.CreateFusionEffect(Card card, [function|nil matfilter], [function|nil spfilter], [function|nil exfilter], [int s_range], [int o_range], [function|nil mat_check], [function mat_move], [function|nil target_action], [function|nil operation_action], [function|nil limit_action], [int sum_pos], [bool including_self], [bool self_leave])
 创建效果: 融合术/结合 召唤
@@ -7415,7 +7629,7 @@ Parameters:
   reset: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDBase.lua:152
+Source: Rush/Utilities/RDBase.lua:165
 
 ●any RD.CreateLimitAttackCountEffect(any e, any desc, any count, any player, any s_range, any o_range, any reset)
 创建限制: 只能攻击宣言X次
@@ -7445,10 +7659,10 @@ Parameters:
   operation2: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDBase.lua:182
+Source: Rush/Utilities/RDBase.lua:195
 
 ●any RD.CreateMultiChooseEffect3(any card, any condition, any cost, any hint1, any target1, any operation1, any hint2, any target2, any operation2, any hint3, any target3, any operation3)
-创建效果: 选择效果
+创建效果: 选择效果 (3项)
 Parameters:
   card: any
   condition: any
@@ -7464,7 +7678,23 @@ Parameters:
   operation3: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDBase.lua:204
+Source: Rush/Utilities/RDBase.lua:217
+
+●any RD.CreateMultiChooseEffectSpell(any card, any condition, any cost, any hint1, any target1, any operation1, any hint2, any target2, any operation2)
+创建效果: 选择效果 (魔法)
+Parameters:
+  card: any
+  condition: any
+  cost: any
+  hint1: any
+  target1: any
+  operation1: any
+  hint2: any
+  target2: any
+  operation2: any
+Returns:
+  any - Return contract has not been reviewed; inspect the source below.
+Source: Rush/Utilities/RDBase.lua:244
 
 ●any RD.CreateNoBattleDamageEffect(any e, any desc, any player, any s_range, any o_range, any reset)
 创建限制: 不会受到战斗伤害
@@ -7553,7 +7783,7 @@ Parameters:
   value: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDBase.lua:123
+Source: Rush/Utilities/RDBase.lua:136
 
 ●any RD.CreateRaceCannotAttackEffect(any e, any desc, any race, any player, any s_range, any o_range, any reset)
 创建限制: 不能用某些种族攻击
@@ -7569,7 +7799,7 @@ Returns:
   any - Return contract has not been reviewed; inspect the source below.
 Source: Rush/Utilities/RDLimit.lua:45
 
-●Effect RD.CreateRitualEffect(Card card, int type, [function|nil matfilter], [function|nil spfilter], [function|nil exfilter], [int s_range], [int o_range], [function|nil mat_check], [function mat_move], [function|nil target_action], [function|nil operation_action], [function|nil limit_action], [bool including_self], [bool self_leave])
+●Effect RD.CreateRitualEffect(Card card, int type, [function|nil matfilter], [function|nil spfilter], [function|nil exfilter], [int s_range], [int o_range], [function|nil mat_check], [function mat_move], [function|nil target_action], [function|nil operation_action], [function|nil limit_action], [int sum_pos], [bool including_self], [bool self_leave])
 创建效果: 仪式术/仪式 召唤
 Parameters:
   card: Card - Card receiving the unregistered summoning Effect.
@@ -7584,6 +7814,7 @@ Parameters:
   target_action: function|nil optional - Additional target-stage action; not called for chk==0.
   operation_action: function|nil optional - Additional resolution callback (e,tp,eg,ep,ev,re,r,rp,materials,summon_card) after the executor returns; not proof of a positive summon count.
   limit_action: function|nil optional - Runs after resolution cleanup even when no candidate remains.
+  sum_pos: int optional - Allowed summon positions, used for both the legality check and the summon. Defaults to POS_FACEUP.
   including_self: bool optional - Require the handler among selected materials; default false.
   self_leave: bool optional - Exclude the handler from materials and account for its departure when checking zones; default false.
 Returns:
@@ -7602,7 +7833,7 @@ Parameters:
   forced: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDBase.lua:163
+Source: Rush/Utilities/RDBase.lua:176
 
 ●any RD.CreateTripleTribute(any source, any card, any desc, any value, any forced)
 三重解放 (临时处理方法)
@@ -7695,7 +7926,7 @@ Source: Rush/Utilities/RDLegend.lua:63
 Parameters:
   card: Card - Card receiving the marker.
   reset: int - Reset flags for the marker effect.
-Source: Rush/Utilities/RDMaximum.lua:123
+Source: Rush/Utilities/RDMaximum.lua:173
 
 ●any RD.EnableUnionFusion(any card, any desc)
 可以进行同盟融合术
@@ -7746,11 +7977,12 @@ Returns:
   Group|nil - Selected materials when execution reaches the return statement.
 Source: Rush/Utilities/RDFusion.lua:457
 
-●Card|nil,Group|nil RD.ExecuteRitualSummon(Effect e, int tp, int type, table list, int chkf, Card|nil gc, function mat_move, [bool cancelable])
+●Card|nil,Group|nil RD.ExecuteRitualSummon(Effect e, int tp, int pos, int type, table list, int chkf, Card|nil gc, function mat_move, [bool cancelable])
 仪式召唤 - 进行仪式召唤
 Parameters:
   e: Effect - Source effect.
   tp: int - Selecting and summoning player.
+  pos: int - Summon position mask used when preparing the route.
   type: int - RITUAL_* material comparison mode matching the prepared route list.
   list: table - Prepared material-route entries from the matching Get*SummonData helper.
   chkf: int - Check flags from the route builder.
@@ -7760,7 +7992,43 @@ Parameters:
 Returns:
   Card|nil - Chosen summon candidate, or nil on permitted monster-selection cancellation; not a success count.
   Group|nil - Selected materials when execution reaches the return statement.
-Source: Rush/Utilities/RDRitual.lua:262
+Source: Rush/Utilities/RDRitual.lua:263
+
+●any RD.FieldToGraveSpecialSummonCondition(any filter, any count, any location)
+TODO document.
+Parameters:
+  filter: any
+  count: any
+  location: any
+Returns:
+  any - Return contract has not been reviewed; inspect the source below.
+Source: Rush/Utilities/RDSummon.lua:492
+
+●any RD.FieldToGraveSpecialSummonOperation(any e, any tp, any eg, any ep, any ev, any re, any r, any rp, any c)
+TODO document.
+Parameters:
+  e: any
+  tp: any
+  eg: any
+  ep: any
+  ev: any
+  re: any
+  r: any
+  rp: any
+  c: any
+Returns:
+  any - Return contract has not been reviewed; inspect the source below.
+Source: Rush/Utilities/RDSummon.lua:515
+
+●any RD.FieldToGraveSpecialSummonTarget(any filter, any count, any location)
+TODO document.
+Parameters:
+  filter: any
+  count: any
+  location: any
+Returns:
+  any - Return contract has not been reviewed; inspect the source below.
+Source: Rush/Utilities/RDSummon.lua:502
 
 ●function RD.Filter(function filter, ... any)
 带有额外参数的过滤器
@@ -7823,7 +8091,7 @@ Parameters:
   ...: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDBase.lua:293
+Source: Rush/Utilities/RDBase.lua:328
 
 ●any RD.FlatTable(... any)
 抹平表
@@ -7831,7 +8099,7 @@ Parameters:
   ...: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDBase.lua:278
+Source: Rush/Utilities/RDBase.lua:313
 
 ●any RD.FusionCheckLocation(any e, any self_leave, any extra)
 判断条件: 怪兽区域判断
@@ -7842,6 +8110,14 @@ Parameters:
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
 Source: Rush/Utilities/RDFusion.lua:512
+
+●any RD.FusionConfirmFilter(any c)
+需要给对方确认的素材
+Parameters:
+  c: any
+Returns:
+  any - Return contract has not been reviewed; inspect the source below.
+Source: Rush/Utilities/RDFusion.lua:620
 
 ●any RD.FusionMaterialFilter(any c, any filter, any e)
 融合召唤 - 素材过滤
@@ -8035,7 +8311,7 @@ Parameters:
   mat: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDFusion.lua:624
+Source: Rush/Utilities/RDFusion.lua:628
 
 ●any RD.FusionToDeckBottom(any tp, any mat)
 素材去向: 卡组下面
@@ -8044,7 +8320,7 @@ Parameters:
   mat: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDFusion.lua:632
+Source: Rush/Utilities/RDFusion.lua:636
 
 ●any RD.FusionToGrave(any tp, any mat)
 素材去向: 墓地
@@ -8053,7 +8329,7 @@ Parameters:
   mat: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDFusion.lua:620
+Source: Rush/Utilities/RDFusion.lua:624
 
 ●any RD.GetAnnouncableFusionMaterialCodes(any card, any target)
 获取可以宣言的融合素材的卡名
@@ -8062,7 +8338,7 @@ Parameters:
   target: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDFusion.lua:641
+Source: Rush/Utilities/RDFusion.lua:645
 
 ●any RD.GetAttachEffects(any card, any code)
 获取附加的效果
@@ -8071,7 +8347,7 @@ Parameters:
   code: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDBase.lua:256
+Source: Rush/Utilities/RDBase.lua:291
 
 ●any RD.GetBaseAttackOnDestroy(any c)
 获取被破坏时的基础攻击力
@@ -8089,6 +8365,14 @@ Returns:
   any - Return contract has not been reviewed; inspect the source below.
 Source: Rush/Utilities/RDFunction.lua:178
 
+●any RD.GetBaseDefenseOnDestroy(any c)
+获取被破坏时的基础守备力
+Parameters:
+  c: any
+Returns:
+  any - Return contract has not been reviewed; inspect the source below.
+Source: Rush/Utilities/RDFunction.lua:199
+
 ●any RD.GetDeckBottomGroup(any player, any count)
 获取卡组底的N张卡
 Parameters:
@@ -8105,7 +8389,7 @@ Parameters:
   code: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDBase.lua:268
+Source: Rush/Utilities/RDBase.lua:303
 
 ●any RD.GetFusionSummonData(any e, any tp, any pos, any matfilter, any spfilter, any exfilter, any s_range, any o_range, any including_self, any self_leave, any except, any effect)
 融合召唤 - 获取融合素材与融合怪兽
@@ -8144,7 +8428,7 @@ Parameters:
   mat: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:146
+Source: Rush/Utilities/RDRitual.lua:147
 
 ●any RD.GetRitualMaterialGetter(any type)
 仪式召唤 - 素材数值参考
@@ -8152,13 +8436,14 @@ Parameters:
   type: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:82
+Source: Rush/Utilities/RDRitual.lua:83
 
-●any RD.GetRitualSummonData(any e, any tp, any type, any matfilter, any spfilter, any exfilter, any s_range, any o_range, any including_self, any self_leave, any except, any effect)
+●any RD.GetRitualSummonData(any e, any tp, any pos, any type, any matfilter, any spfilter, any exfilter, any s_range, any o_range, any including_self, any self_leave, any except, any effect)
 仪式召唤 - 获取仪式素材与仪式怪兽
 Parameters:
   e: any
   tp: any
+  pos: any
   type: any
   matfilter: any
   spfilter: any
@@ -8171,7 +8456,7 @@ Parameters:
   effect: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:223
+Source: Rush/Utilities/RDRitual.lua:224
 
 ●any RD.GetRitualTypeValue(any c, any type)
 仪式召唤 - 数值合计参考
@@ -8180,7 +8465,7 @@ Parameters:
   type: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:70
+Source: Rush/Utilities/RDRitual.lua:71
 
 ●int RD.GetSZoneCount(int player, int max)
 获取可用的魔法与陷阱区域数量
@@ -8206,7 +8491,7 @@ Parameters:
   code: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDFunction.lua:251
+Source: Rush/Utilities/RDFunction.lua:261
 
 ●any RD.GroupAllCount(any group, any filter, any count, ... any)
 条件: 卡片组全部满足条件与数量
@@ -8217,7 +8502,7 @@ Parameters:
   ...: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:427
+Source: Rush/Utilities/RDCondition.lua:431
 
 ●any RD.GroupBor(any g, any func, ... any)
 对卡片组里的全部卡片作位或运算
@@ -8401,7 +8686,7 @@ Parameters:
   target: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:184
+Source: Rush/Utilities/RDCondition.lua:188
 
 ●any RD.IsCanAttachAttackAll(any card, any value)
 条件: 可否赋予效果 - 全体攻击
@@ -8410,7 +8695,7 @@ Parameters:
   value: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:273
+Source: Rush/Utilities/RDCondition.lua:277
 
 ●any RD.IsCanAttachAttackNotChainTrap(any card)
 条件: 可否赋予效果 - 攻击宣言时, 对方不能把陷阱卡发动
@@ -8418,7 +8703,7 @@ Parameters:
   card: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:341
+Source: Rush/Utilities/RDCondition.lua:345
 
 ●any RD.IsCanAttachBattleIndes(any card, any value)
 条件: 可否赋予效果 - 战斗破坏抗性
@@ -8427,7 +8712,7 @@ Parameters:
   value: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:306
+Source: Rush/Utilities/RDCondition.lua:310
 
 ●any RD.IsCanAttachCannotToDeckEffect(any card, any value)
 条件: 可否赋予效果 - 不会因效果回到手卡
@@ -8436,7 +8721,7 @@ Parameters:
   value: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:331
+Source: Rush/Utilities/RDCondition.lua:335
 
 ●any RD.IsCanAttachCannotToHandEffect(any card, any value)
 条件: 可否赋予效果 - 不会因效果回到手卡
@@ -8445,7 +8730,7 @@ Parameters:
   value: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:321
+Source: Rush/Utilities/RDCondition.lua:325
 
 ●any RD.IsCanAttachCannotTrigger(any card)
 条件: 可否赋予效果 - 不能发动效果
@@ -8453,7 +8738,7 @@ Parameters:
   card: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:350
+Source: Rush/Utilities/RDCondition.lua:354
 
 ●any RD.IsCanAttachDirectAttack(any card)
 条件: 可否赋予效果 - 直接攻击
@@ -8461,7 +8746,7 @@ Parameters:
   card: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:239
+Source: Rush/Utilities/RDCondition.lua:243
 
 ●any RD.IsCanAttachDisableContinuous(any card)
 条件: 可否赋予效果 - 永续效果无效化
@@ -8469,7 +8754,7 @@ Parameters:
   card: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:346
+Source: Rush/Utilities/RDCondition.lua:350
 
 ●any RD.IsCanAttachDoubleTribute(any card, any value)
 条件: 可否赋予效果 - 双重解放
@@ -8478,7 +8763,7 @@ Parameters:
   value: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:277
+Source: Rush/Utilities/RDCondition.lua:281
 
 ●any RD.IsCanAttachEffectIndes(any card, any player, any value)
 条件: 可否赋予效果 - 效果破坏抗性
@@ -8488,7 +8773,7 @@ Parameters:
   value: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:316
+Source: Rush/Utilities/RDCondition.lua:320
 
 ●any RD.IsCanAttachExtraAttack(any card, any value)
 条件: 可否赋予效果 - 多次攻击
@@ -8497,7 +8782,7 @@ Parameters:
   value: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:247
+Source: Rush/Utilities/RDCondition.lua:251
 
 ●any RD.IsCanAttachExtraAttackMonster(any card, any value)
 条件: 可否赋予效果 - 多次攻击 (怪兽限定)
@@ -8506,7 +8791,7 @@ Parameters:
   value: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:260
+Source: Rush/Utilities/RDCondition.lua:264
 
 ●any RD.IsCanAttachOpponentTribute(any card, any player, any flag)
 条件: 可否赋予效果 - 使用对方的怪兽解放
@@ -8516,7 +8801,7 @@ Parameters:
   flag: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:299
+Source: Rush/Utilities/RDCondition.lua:303
 
 ●any RD.IsCanAttachPierce(any card)
 条件: 可否赋予效果 - 贯通
@@ -8524,7 +8809,7 @@ Parameters:
   card: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:243
+Source: Rush/Utilities/RDCondition.lua:247
 
 ●any RD.IsCanAttachTripleTribute(any card, any value)
 条件: 可否赋予效果 - 三重解放
@@ -8533,7 +8818,7 @@ Parameters:
   value: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:288
+Source: Rush/Utilities/RDCondition.lua:292
 
 ●any RD.IsCanAttack(any card)
 条件: 可以攻击
@@ -8541,7 +8826,7 @@ Parameters:
   card: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:231
+Source: Rush/Utilities/RDCondition.lua:235
 
 ●any RD.IsCanBeDoubleFusionMaterial(any card, any code)
 条件: 是否可以作为2只数量的融合术素材
@@ -8559,7 +8844,7 @@ Parameters:
   rc: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:111
+Source: Rush/Utilities/RDRitual.lua:112
 
 ●bool RD.IsCanBeSpecialSummoned(Card card, Effect effect, int player, int position)
 条件: 可否特殊召唤
@@ -8579,7 +8864,7 @@ Parameters:
   code: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:162
+Source: Rush/Utilities/RDCondition.lua:166
 
 ●any RD.IsCanBeUnionFusionMaterial2(any card, any code1, any code2)
 条件: 是否可以作为2只不同卡名的融合术素材
@@ -8589,7 +8874,7 @@ Parameters:
   code2: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:173
+Source: Rush/Utilities/RDCondition.lua:177
 
 ●any RD.IsCanChangeAttackTarget(any card)
 条件: 可以改变攻击对象
@@ -8597,7 +8882,7 @@ Parameters:
   card: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:394
+Source: Rush/Utilities/RDCondition.lua:398
 
 ●any RD.IsCanChangeCode(any card, any code)
 条件: 可以改变卡名
@@ -8634,7 +8919,7 @@ Parameters:
   race: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:355
+Source: Rush/Utilities/RDCondition.lua:359
 
 ●any RD.IsCanDoubleTribute(any card, any target)
 条件: 是否可以使用双重解放
@@ -8643,7 +8928,7 @@ Parameters:
   target: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:380
+Source: Rush/Utilities/RDCondition.lua:384
 
 ●bool RD.IsCanFusionSummon(any e, any tp, any pos, any matfilter, any spfilter, any exfilter, any s_range, any o_range, any mat_check, any including_self, any self_leave, any except)
 判断条件: 是否可以进行融合召唤
@@ -8664,11 +8949,12 @@ Returns:
   bool - Whether at least one supported summon route exists.
 Source: Rush/Utilities/RDFusion.lua:528
 
-●bool RD.IsCanRitualSummon(any e, any tp, any type, any matfilter, any spfilter, any exfilter, any s_range, any o_range, any mat_check, any including_self, any self_leave, any except)
+●bool RD.IsCanRitualSummon(any e, any tp, any pos, any type, any matfilter, any spfilter, any exfilter, any s_range, any o_range, any mat_check, any including_self, any self_leave, any except)
 判断条件: 是否可以进行仪式召唤
 Parameters:
   e: any
   tp: any
+  pos: any
   type: any
   matfilter: any
   spfilter: any
@@ -8681,7 +8967,7 @@ Parameters:
   except: any
 Returns:
   bool - Whether at least one supported summon route exists.
-Source: Rush/Utilities/RDRitual.lua:339
+Source: Rush/Utilities/RDRitual.lua:340
 
 ●any RD.IsDefense(any card, any def)
 条件: 守备力为 def
@@ -8733,7 +9019,7 @@ Parameters:
   code: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:235
+Source: Rush/Utilities/RDCondition.lua:239
 
 ●any RD.IsHasContinuousEffect(any card)
 条件: 是否拥有永续效果
@@ -8817,7 +9103,7 @@ Parameters:
   expect: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:422
+Source: Rush/Utilities/RDCondition.lua:426
 
 ●any RD.IsPlayerCanActivateTrap(any player)
 条件: 玩家是否能够发动陷阱卡
@@ -8825,7 +9111,7 @@ Parameters:
   player: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:413
+Source: Rush/Utilities/RDCondition.lua:417
 
 ●any RD.IsPlayerCanActivateTrapBattle(any player)
 条件: 玩家是否能够在战斗阶段发动陷阱卡
@@ -8833,7 +9119,7 @@ Parameters:
   player: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:417
+Source: Rush/Utilities/RDCondition.lua:421
 
 ●any RD.IsPlayerCanUseRaceAttack(any player, any race)
 条件: 玩家是否能够使用特定种族进行攻击
@@ -8842,7 +9128,7 @@ Parameters:
   race: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:400
+Source: Rush/Utilities/RDCondition.lua:404
 
 ●any RD.IsPlayerDrawInThisTurn(any player)
 条件: 玩家在这个回合有抽卡
@@ -8876,7 +9162,7 @@ Parameters:
   atk: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:222
+Source: Rush/Utilities/RDCondition.lua:226
 
 ●any RD.IsPreviousAttackAbove(any card, any atk)
 条件: 位置变化前的攻击力大于
@@ -8885,7 +9171,7 @@ Parameters:
   atk: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:226
+Source: Rush/Utilities/RDCondition.lua:230
 
 ●any RD.IsPreviousAttribute(any card, any attr)
 条件: 位置变化前的属性
@@ -8894,7 +9180,7 @@ Parameters:
   attr: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:202
+Source: Rush/Utilities/RDCondition.lua:206
 
 ●any RD.IsPreviousCode(any card, any code)
 条件: 位置变化前的类型
@@ -8903,7 +9189,7 @@ Parameters:
   code: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:194
+Source: Rush/Utilities/RDCondition.lua:198
 
 ●any RD.IsPreviousControler(any card, any player)
 条件: 位置变化前的控制者
@@ -8912,7 +9198,7 @@ Parameters:
   player: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:190
+Source: Rush/Utilities/RDCondition.lua:194
 
 ●any RD.IsPreviousLevel(any card, any level)
 条件: 位置变化前的等级
@@ -8921,7 +9207,7 @@ Parameters:
   level: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:210
+Source: Rush/Utilities/RDCondition.lua:214
 
 ●any RD.IsPreviousLevelAbove(any card, any level)
 条件: 位置变化前的等级大于
@@ -8930,7 +9216,7 @@ Parameters:
   level: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:214
+Source: Rush/Utilities/RDCondition.lua:218
 
 ●any RD.IsPreviousLevelBelow(any card, any level)
 条件: 位置变化前的等级小于
@@ -8939,7 +9225,7 @@ Parameters:
   level: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:218
+Source: Rush/Utilities/RDCondition.lua:222
 
 ●bool RD.IsPreviousMaximumMode(Card card)
 条件: 离场前是否处于"极大模式"
@@ -8956,7 +9242,7 @@ Parameters:
   race: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:206
+Source: Rush/Utilities/RDCondition.lua:210
 
 ●any RD.IsPreviousType(any card, any type)
 条件: 位置变化前的类型
@@ -8965,7 +9251,7 @@ Parameters:
   type: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:198
+Source: Rush/Utilities/RDCondition.lua:202
 
 ●any RD.IsSameCode(any card1, any card2)
 条件: 是否为同名卡
@@ -9041,7 +9327,7 @@ Parameters:
   e: Effect - Effect whose handler is checked.
 Returns:
   bool|nil - Truthy when the Maximum marker and components are present.
-Source: Rush/Utilities/RDMaximum.lua:133
+Source: Rush/Utilities/RDMaximum.lua:183
 
 ●any RD.MaximumMonster(any e, any c)
 TODO document.
@@ -9061,13 +9347,58 @@ Returns:
   any - Return contract has not been reviewed; inspect the source below.
 Source: Rush/Utilities/RDMaximum.lua:32
 
+●any RD.MaximumRedirectCheck(any e, any tp, any eg, any ep, any ev, any re, any r, any rp)
+极大怪兽重定向
+Parameters:
+  e: any
+  tp: any
+  eg: any
+  ep: any
+  ev: any
+  re: any
+  r: any
+  rp: any
+Returns:
+  any - Return contract has not been reviewed; inspect the source below.
+Source: Rush/Utilities/RDMaximum.lua:139
+
+●any RD.MaximumRedirectCondition(any e, any tp, any eg, any ep, any ev, any re, any r, any rp)
+TODO document.
+Parameters:
+  e: any
+  tp: any
+  eg: any
+  ep: any
+  ev: any
+  re: any
+  r: any
+  rp: any
+Returns:
+  any - Return contract has not been reviewed; inspect the source below.
+Source: Rush/Utilities/RDMaximum.lua:154
+
+●any RD.MaximumRedirectOperation(any e, any tp, any eg, any ep, any ev, any re, any r, any rp)
+TODO document.
+Parameters:
+  e: any
+  tp: any
+  eg: any
+  ep: any
+  ev: any
+  re: any
+  r: any
+  rp: any
+Returns:
+  any - Return contract has not been reviewed; inspect the source below.
+Source: Rush/Utilities/RDMaximum.lua:157
+
 ●any RD.MaximumSummonCheck(any g)
 TODO document.
 Parameters:
   g: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDMaximum.lua:72
+Source: Rush/Utilities/RDMaximum.lua:89
 
 ●any RD.MaximumSummonCondition(any left_code, any right_code)
 TODO document.
@@ -9076,10 +9407,10 @@ Parameters:
   right_code: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDMaximum.lua:75
+Source: Rush/Utilities/RDMaximum.lua:92
 
 ●any RD.MaximumSummonFilter(any c, any e, any tp, any left_code, any right_code)
-TODO document.
+极大召唤手续
 Parameters:
   c: any
   e: any
@@ -9088,7 +9419,7 @@ Parameters:
   right_code: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDMaximum.lua:69
+Source: Rush/Utilities/RDMaximum.lua:86
 
 ●any RD.MaximumSummonOperation(any left_code, any right_code)
 TODO document.
@@ -9097,7 +9428,7 @@ Parameters:
   right_code: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDMaximum.lua:100
+Source: Rush/Utilities/RDMaximum.lua:117
 
 ●any RD.MaximumSummonTarget(any left_code, any right_code)
 TODO document.
@@ -9106,7 +9437,7 @@ Parameters:
   right_code: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDMaximum.lua:86
+Source: Rush/Utilities/RDMaximum.lua:103
 
 ●any RD.MaximumSummonValue(any e, any c)
 TODO document.
@@ -9115,7 +9446,7 @@ Parameters:
   c: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDMaximum.lua:118
+Source: Rush/Utilities/RDMaximum.lua:135
 
 ●any RD.MultiChooseEffectTarget(any target)
 TODO document.
@@ -9123,7 +9454,7 @@ Parameters:
   target: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDBase.lua:230
+Source: Rush/Utilities/RDBase.lua:265
 
 ●function RD.NoCostCheck(function cost, int flag_effect)
 代价: 免除代价
@@ -9140,7 +9471,16 @@ Parameters:
   card: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDBase.lua:87
+Source: Rush/Utilities/RDBase.lua:88
+
+●any RD.OnlySpecialSummonByEffect(any card, any filter)
+创建效果: 这张卡不用某个效果不能特殊召唤
+Parameters:
+  card: any
+  filter: any
+Returns:
+  any - Return contract has not been reviewed; inspect the source below.
+Source: Rush/Utilities/RDBase.lua:103
 
 ●any RD.OverrideFunction()
 重载函数
@@ -9258,7 +9598,7 @@ Parameters:
   type: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:175
+Source: Rush/Utilities/RDRitual.lua:176
 
 ●any RD.RitualCheckAdditionalAttack(any c, any rc)
 仪式召唤 - 使用攻击力
@@ -9267,7 +9607,7 @@ Parameters:
   rc: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:101
+Source: Rush/Utilities/RDRitual.lua:102
 
 ●any RD.RitualCheckAdditionalLevel(any c, any rc)
 仪式召唤 - 使用等级
@@ -9276,7 +9616,7 @@ Parameters:
   rc: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:90
+Source: Rush/Utilities/RDRitual.lua:91
 
 ●any RD.RitualChecker(any mg, any rc, any tp, any type, any gc)
 仪式召唤 - 仪式素材检测
@@ -9288,7 +9628,7 @@ Parameters:
   gc: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:193
+Source: Rush/Utilities/RDRitual.lua:194
 
 ●any RD.RitualCheckLocation(any e, any self_leave, any extra)
 判断条件: 怪兽区域判断
@@ -9298,7 +9638,7 @@ Parameters:
   extra: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:320
+Source: Rush/Utilities/RDRitual.lua:321
 
 ●any RD.RitualMaterialFilter(any c, any type, any filter, any e)
 仪式召唤 - 素材过滤
@@ -9309,9 +9649,9 @@ Parameters:
   e: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:128
+Source: Rush/Utilities/RDRitual.lua:129
 
-●any RD.RitualOperation(any card, any type, any matfilter, any spfilter, any exfilter, any s_range, any o_range, any mat_check, any mat_move, any including_self, any self_leave, any action, any limit)
+●any RD.RitualOperation(any card, any type, any matfilter, any spfilter, any exfilter, any s_range, any o_range, any mat_check, any mat_move, any including_self, any self_leave, any pos, any action, any limit)
 仪式召唤 - 处理
 Parameters:
   card: any
@@ -9325,18 +9665,20 @@ Parameters:
   mat_move: any
   including_self: any
   self_leave: any
+  pos: any
   action: any
   limit: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:368
+Source: Rush/Utilities/RDRitual.lua:369
 
-●any RD.RitualSpecialSummonFilter(any c, any e, any tp, any type, any mat, any f, any gc, any chkf, any filter)
+●any RD.RitualSpecialSummonFilter(any c, any e, any tp, any pos, any type, any mat, any f, any gc, any chkf, any filter)
 仪式召唤 - 仪式召唤的怪兽过滤
 Parameters:
   c: any
   e: any
   tp: any
+  pos: any
   type: any
   mat: any
   f: any
@@ -9345,9 +9687,9 @@ Parameters:
   filter: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:132
+Source: Rush/Utilities/RDRitual.lua:133
 
-●any RD.RitualSummon(any type, any matfilter, any spfilter, any exfilter, any s_range, any o_range, any mat_check, any mat_move, any e, any tp, any break_effect, any including_self, any self_leave)
+●Card|nil RD.RitualSummon(any type, any matfilter, any spfilter, any exfilter, any s_range, any o_range, any mat_check, any mat_move, any e, any tp, int pos, any break_effect, any including_self, any self_leave)
 强制进行仪式召唤
 Parameters:
   type: any
@@ -9360,14 +9702,15 @@ Parameters:
   mat_move: any
   e: any
   tp: any
+  pos: int - Allowed summon positions.
   break_effect: any
   including_self: any
   self_leave: any
 Returns:
-  any - No reliable completion contract in the stock environment because of the unresolved card reference.
-Source: Rush/Utilities/RDRitual.lua:395
+  Card|nil - Chosen Ritual Monster, or nil when no route exists.
+Source: Rush/Utilities/RDRitual.lua:396
 
-●any RD.RitualTarget(any card, any type, any matfilter, any spfilter, any exfilter, any s_range, any o_range, any mat_check, any including_self, any self_leave, any action)
+●any RD.RitualTarget(any card, any type, any matfilter, any spfilter, any exfilter, any s_range, any o_range, any mat_check, any including_self, any self_leave, any pos, any action)
 仪式召唤 - 目标
 Parameters:
   card: any
@@ -9380,10 +9723,11 @@ Parameters:
   mat_check: any
   including_self: any
   self_leave: any
+  pos: any
   action: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:346
+Source: Rush/Utilities/RDRitual.lua:347
 
 ●any RD.RitualToDeck(any tp, any mat)
 素材去向: 卡组
@@ -9392,7 +9736,7 @@ Parameters:
   mat: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:445
+Source: Rush/Utilities/RDRitual.lua:481
 
 ●any RD.RitualToDeckBottom(any tp, any mat)
 素材去向: 卡组下面
@@ -9401,7 +9745,7 @@ Parameters:
   mat: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:453
+Source: Rush/Utilities/RDRitual.lua:489
 
 ●any RD.RitualToGrave(any tp, any mat)
 素材去向: 墓地
@@ -9410,7 +9754,7 @@ Parameters:
   mat: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:441
+Source: Rush/Utilities/RDRitual.lua:477
 
 ●any RD.RitualTypeFilter(any c, any type)
 仪式召唤 - 类型素材过滤
@@ -9419,7 +9763,7 @@ Parameters:
   type: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:58
+Source: Rush/Utilities/RDRitual.lua:59
 
 ●Group|nil RD.Select(int hint, int player, Group group, function|nil check, bool cancelable, int min, int max, ... any)
 选择卡片组 (功能整合)
@@ -9575,7 +9919,7 @@ Parameters:
   gc: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:165
+Source: Rush/Utilities/RDRitual.lua:166
 
 ●any RD.SendDeckBottomToGraveAndExists(any player, any card_count, any filter, any count, any expect)
 操作: 从卡组下面把卡送去墓地
@@ -9780,7 +10124,7 @@ Parameters:
   hint: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDBase.lua:102
+Source: Rush/Utilities/RDBase.lua:115
 
 ●any RD.SetFusionEffectParameter(any e)
 融合召唤 - 设置融合效果的额外参数

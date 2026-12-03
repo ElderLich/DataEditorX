@@ -1,6 +1,14 @@
 # Auto detect text files and perform LF normalization
 * text=auto
 
+# These files are checked byte-for-byte against the Sacred Book generator.
+DataEditorX/data/lua/_functions.txt text eol=lf
+DataEditorX/data/lua/_function_english.txt text eol=lf
+DataEditorX/data/lua/constant.lua text eol=lf
+DataEditorX/data/lua/_rush_functions.txt text eol=lf
+DataEditorX/data/lua/_rush_function_english.txt text eol=lf
+DataEditorX/data/lua/rush_constant.lua text eol=lf
+
 # Custom for Visual Studio
 *.cs     diff=csharp
 *.sln    merge=union

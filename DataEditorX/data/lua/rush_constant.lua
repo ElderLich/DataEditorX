@@ -1,5 +1,7 @@
 -- Rush Duel editor tooltips only. Do not load into a standard duel.
 CARD_CODE_OTS = 120000010 -- Rush-specific constant; see the upstream source comment.
+CARD_CODE_FuSiGiNaKoBiTo = 120000011 -- Rush-specific constant; see the upstream source comment.
+CARD_CODE_ZeILuNoIBuTsu = 120000012 -- Rush-specific constant; see the upstream source comment.
 RACE_MAGICALKNIGHT = 0x4000000 -- Magical Knight race.
 RACE_HYDRAGON = 0x8000000 -- High Dragon race.
 RACE_OMEGAPSYCHO = 0x10000000 -- Omega Psychic race.

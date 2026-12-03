@@ -456,7 +456,7 @@ EFFECT_CHANGE_DAMAGE	=82	--Changes damage value
 EFFECT_REFLECT_DAMAGE	=83	--Reflects damage
 EFFECT_CANNOT_ATTACK	=85	--Cannot attack
 EFFECT_CANNOT_ATTACK_ANNOUNCE	=86	--Cannot declare an attack
-EFFECT_CANNOT_CHANGE_POS_E	=87	--Cannot be changed to Defense Position by effects (e.g., Aggro Cloud)
+EFFECT_CANNOT_CHANGE_POS_E	=87	--Blocks effect-driven changes to the battle positions in its value mask. Omitting the value blocks all positions.
 EFFECT_ACTIVATE_COST	=90	--Activation cost (e.g., Magical Shackles)
 EFFECT_SUMMON_COST	=91	--Summon cost
 EFFECT_SPSUMMON_COST	=92	--Special Summon cost (e.g., Tyrant Dragon)
@@ -642,6 +642,8 @@ EFFECT_REVEAL_ONFIELD	=376	--Affected face-down cards on the field can be inspec
 EFFECT_ADD_CARD_TYPE	=377	--Adds TYPE_* bits to the card type used by Card.GetCardType (distinct from ordinary EFFECT_ADD_TYPE)
 EFFECT_REMOVE_CARD_TYPE	=378	--Removes TYPE_* bits from the card type used by Card.GetCardType
 EFFECT_CHANGE_CARD_TYPE	=379	--Replaces the card type used by Card.GetCardType with the supplied TYPE_* bitmask
+EFFECT_OPPO_SELECT_SPSUMMON_ZONE	=380	--Lets the opponent choose the destination zone for an affected Special Summon
+EFFECT_SYNCHRO_MATERIAL_REQUIRE	=381	--Requires the Synchro Material group to include a monster matching the effect's filter
 EFFECT_FLAG_EFFECT	=0x20000000	--Flag effect created by RegisterFlagEffect()
 
 --Trigger events and timings. TYPE_SINGLE reacts to events involving itself; TYPE_FIELD reacts to matching events involving any card on the field.
@@ -759,6 +761,7 @@ CATEGORY_MSET	=0x100000000	--Effect that includes Setting a monster
 CATEGORY_SSET	=0x200000000	--Effect that includes Setting a Spell/Trap
 CATEGORY_HANDES_OPPO	=0x400000000	--Effect that discards the opponent's hand
 CATEGORY_HANDES	=CATEGORY_HANDES_SELF+CATEGORY_HANDES_OPPO	--Discard hand effect
+CATEGORY_DECK_SPSUMMON	=0x800000000	--The effect includes a Special Summon from the Deck
 
 --Hint
 HINT_EVENT	=1	--Event hint

@@ -67,6 +67,17 @@
 #####################################################
 
 ========== RushDuel ==========
+●any RushDuel.ActionOnNextSelfDrawPhaseEnd(any hint, any e, any player, any operation)
+Rush Duel helper declared in `RDAction.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
+Parameters:
+  hint: any
+  e: any
+  player: any
+  operation: any
+Returns:
+  any - Return contract has not been reviewed; inspect the source below.
+Source: Rush/Utilities/RDAction.lua:627
+
 ●any RushDuel.AddCodeFusionMaterial(any codes, any funcs, any code)
 Rush Duel helper declared in `RDFusion.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
 Parameters:
@@ -82,7 +93,7 @@ Accepts passcodes or flat tables of passcodes, registering each through Auxiliar
 Parameters:
   card: Card - Card whose script mentions these passcodes.
   ...: int|table - Passcodes or flat tables of passcodes.
-Source: Rush/Utilities/RDBase.lua:244
+Source: Rush/Utilities/RDBase.lua:279
 
 ●any RushDuel.AddContinuousEffect(any c, ... any)
 Rush Duel helper declared in `RDContinuous.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -92,6 +103,20 @@ Parameters:
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
 Source: Rush/Utilities/RDContinuous.lua:5
+
+●any RushDuel.AddFieldToGraveSpecialSummonProcedure(any card, any desc, any filter, any location, any count, any value, any position)
+Rush Duel helper declared in `RDSummon.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
+Parameters:
+  card: any
+  desc: any
+  filter: any
+  location: any
+  count: any
+  value: any
+  position: any
+Returns:
+  any - Return contract has not been reviewed; inspect the source below.
+Source: Rush/Utilities/RDSummon.lua:485
 
 ●any RushDuel.AddFuncFusionMaterial(any codes, any funcs, any func)
 Rush Duel helper declared in `RDFusion.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -282,7 +307,7 @@ Parameters:
   code: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDFunction.lua:241
+Source: Rush/Utilities/RDFunction.lua:251
 
 ●any RushDuel.AdvanceCheckCondition(any e, any tp, any eg, any ep, any ev, any re, any r, any rp)
 Rush Duel helper declared in `RDSummon.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -366,7 +391,7 @@ Source: Rush/Utilities/RDSummon.lua:303
 Loads c<code>.lua for an alternate-art card that shares its implementation.
 Parameters:
   code: int - Source card passcode.
-Source: Rush/Utilities/RDBase.lua:68
+Source: Rush/Utilities/RDBase.lua:69
 
 ●any RushDuel.AnnounceCodes(any player, any codes)
 Rush Duel helper declared in `RDFunction.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -375,7 +400,7 @@ Parameters:
   codes: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDFunction.lua:200
+Source: Rush/Utilities/RDFunction.lua:210
 
 ●any RushDuel.AnnounceFusionMaterialCode(any player, any card, any target)
 Rush Duel helper declared in `RDFusion.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -385,7 +410,7 @@ Parameters:
   target: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDFusion.lua:653
+Source: Rush/Utilities/RDFusion.lua:657
 
 ●void RushDuel.AttachAtkDef(Effect e, Card card, int|function|nil atk, int|function|nil def, [int reset], [bool forced])
 Registers a single-card EFFECT_UPDATE_ATTACK effect for nonzero, non-nil atk, and an EFFECT_UPDATE_DEFENSE effect for nonzero, non-nil def only when RD.IsCanChangeDef(card) passes. That predicate is card:IsDefenseAbove(0) and not RD.IsMaximumMode(card): it requires the core's valid, nonnegative DEF check and excludes Maximum-mode monsters. It does not block the ATK branch.
@@ -872,7 +897,7 @@ Parameters:
   range: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDBase.lua:73
+Source: Rush/Utilities/RDBase.lua:74
 
 ●any RushDuel.CanRecover(any desc, any player, any recover, any break_effect)
 Rush Duel helper declared in `RDAction.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -885,9 +910,8 @@ Returns:
   any - Return contract has not been reviewed; inspect the source below.
 Source: Rush/Utilities/RDAction.lua:606
 
-●any RushDuel.CanRitualSummon(any desc, any type, any matfilter, any spfilter, any exfilter, any s_range, any o_range, any mat_check, any mat_move, any e, any tp, any break_effect, any including_self, any self_leave)
-Known limitation in the pinned RDRitual.lua: this direct action wrapper reads card.ritual_mat_filter, but card is neither a parameter nor a local variable. Without an unrelated global card value it errors before selecting or summoning.
-No imported card script directly calls this wrapper. Use CreateRitualEffect and its generated operation for ordinary Ritual effects; do not create a global card variable to work around the missing reference. The vendored source is preserved for provenance.
+●Card|nil RushDuel.CanRitualSummon(any desc, any type, any matfilter, any spfilter, any exfilter, any s_range, any o_range, any mat_check, any mat_move, any e, any tp, int pos, any break_effect, any including_self, any self_leave)
+Offers an optional Ritual Summon during resolution. If a legal route exists, the player receives the yes/no prompt identified by desc. Canceling monster selection returns to that prompt.
 Parameters:
   desc: any
   type: any
@@ -900,12 +924,29 @@ Parameters:
   mat_move: any
   e: any
   tp: any
+  pos: int - Allowed summon positions.
   break_effect: any
   including_self: any
   self_leave: any
 Returns:
-  any - No reliable completion contract in the stock environment because of the unresolved card reference.
-Source: Rush/Utilities/RDRitual.lua:416
+  Card|nil - Chosen Ritual Monster, or nil if the player declines or there is no route.
+Source: Rush/Utilities/RDRitual.lua:417
+
+●Card|nil RushDuel.CanRitualSummonWithMaterial(any desc, any type, Card|Group mat, any spfilter, function mat_move, any e, any tp, int pos, any break_effect)
+Offers an optional Ritual Summon using previously chosen materials. Pass the materials in mat, the movement callback in mat_move and the allowed positions in pos. The helper confirms hidden materials and passes the original mat to the movement callback.
+Parameters:
+  desc: any
+  type: any
+  mat: Card|Group - Previously selected materials.
+  spfilter: any
+  mat_move: function - Called with tp, mat and e.
+  e: any
+  tp: any
+  pos: int - Allowed summon positions.
+  break_effect: any
+Returns:
+  Card|nil - Chosen Ritual Monster, or nil when declined or unavailable.
+Source: Rush/Utilities/RDRitual.lua:442
 
 ●Group|nil RushDuel.CanSelect(any desc, any hint, any player, any group, any check, any min, any max, ... any)
 Asks the player whether to select. Declining returns nil; canceling the card selection returns to the yes/no prompt. A completed selection returns its Group.
@@ -1153,7 +1194,7 @@ Parameters:
   funcs: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDFunction.lua:217
+Source: Rush/Utilities/RDFunction.lua:227
 
 ●any RushDuel.CheckFusionMaterialsStep(any c, any mg, any sg, any fc, any sub, any fun1, any fun2, ... any)
 Rush Duel helper declared in `RDFunction.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -1168,7 +1209,7 @@ Parameters:
   ...: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDFunction.lua:224
+Source: Rush/Utilities/RDFunction.lua:234
 
 ●any RushDuel.CheckRitualMaterial(any tp, any rc, any type, any mat, any gc)
 Rush Duel helper declared in `RDRitual.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -1180,7 +1221,7 @@ Parameters:
   gc: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:155
+Source: Rush/Utilities/RDRitual.lua:156
 
 ●any RushDuel.CheckUnionEquip(any e, any c, any ec)
 Rush Duel helper declared in `RDUnion.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -1217,7 +1258,7 @@ Parameters:
   e: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:440
+Source: Rush/Utilities/RDCondition.lua:444
 
 ●any RushDuel.ConditionSummonOrSpecialSummonMainPhase(any e)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -1225,7 +1266,7 @@ Parameters:
   e: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:436
+Source: Rush/Utilities/RDCondition.lua:440
 
 ●any RushDuel.ConditionSummonTurn(any e)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -1233,7 +1274,7 @@ Parameters:
   e: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:432
+Source: Rush/Utilities/RDCondition.lua:436
 
 ●any RushDuel.ConfirmCardFilter(any c)
 Rush Duel helper declared in `RDRitual.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -1241,7 +1282,7 @@ Parameters:
   c: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:219
+Source: Rush/Utilities/RDRitual.lua:220
 
 ●any RushDuel.ContactFusionCondition(any e, any c)
 Rush Duel helper declared in `RDFusion.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -2263,7 +2304,7 @@ Parameters:
   limit: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDBase.lua:136
+Source: Rush/Utilities/RDBase.lua:149
 
 ●Effect RushDuel.CreateFusionEffect(Card card, [function|nil matfilter], [function|nil spfilter], [function|nil exfilter], [int s_range], [int o_range], [function|nil mat_check], [function mat_move], [function|nil target_action], [function|nil operation_action], [function|nil limit_action], [int sum_pos], [bool including_self], [bool self_leave])
 Creates an Effect with Rush Fusion target and operation callbacks. It does not register an activation: set type, code, category, description and any costs on the returned Effect, then register it. Locations default to zero, material movement to RD.FusionToGrave, and summon position to POS_FACEUP.
@@ -2322,7 +2363,7 @@ Parameters:
   reset: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDBase.lua:152
+Source: Rush/Utilities/RDBase.lua:165
 
 ●any RushDuel.CreateLimitAttackCountEffect(any e, any desc, any count, any player, any s_range, any o_range, any reset)
 Rush Duel helper declared in `RDLimit.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -2352,7 +2393,7 @@ Parameters:
   operation2: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDBase.lua:182
+Source: Rush/Utilities/RDBase.lua:195
 
 ●any RushDuel.CreateMultiChooseEffect3(any card, any condition, any cost, any hint1, any target1, any operation1, any hint2, any target2, any operation2, any hint3, any target3, any operation3)
 Rush Duel helper declared in `RDBase.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -2371,7 +2412,23 @@ Parameters:
   operation3: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDBase.lua:204
+Source: Rush/Utilities/RDBase.lua:217
+
+●any RushDuel.CreateMultiChooseEffectSpell(any card, any condition, any cost, any hint1, any target1, any operation1, any hint2, any target2, any operation2)
+Rush Duel helper declared in `RDBase.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
+Parameters:
+  card: any
+  condition: any
+  cost: any
+  hint1: any
+  target1: any
+  operation1: any
+  hint2: any
+  target2: any
+  operation2: any
+Returns:
+  any - Return contract has not been reviewed; inspect the source below.
+Source: Rush/Utilities/RDBase.lua:244
 
 ●any RushDuel.CreateNoBattleDamageEffect(any e, any desc, any player, any s_range, any o_range, any reset)
 Rush Duel helper declared in `RDLimit.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -2460,7 +2517,7 @@ Parameters:
   value: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDBase.lua:123
+Source: Rush/Utilities/RDBase.lua:136
 
 ●any RushDuel.CreateRaceCannotAttackEffect(any e, any desc, any race, any player, any s_range, any o_range, any reset)
 Rush Duel helper declared in `RDLimit.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -2476,7 +2533,7 @@ Returns:
   any - Return contract has not been reviewed; inspect the source below.
 Source: Rush/Utilities/RDLimit.lua:45
 
-●Effect RushDuel.CreateRitualEffect(Card card, int type, [function|nil matfilter], [function|nil spfilter], [function|nil exfilter], [int s_range], [int o_range], [function|nil mat_check], [function mat_move], [function|nil target_action], [function|nil operation_action], [function|nil limit_action], [bool including_self], [bool self_leave])
+●Effect RushDuel.CreateRitualEffect(Card card, int type, [function|nil matfilter], [function|nil spfilter], [function|nil exfilter], [int s_range], [int o_range], [function|nil mat_check], [function mat_move], [function|nil target_action], [function|nil operation_action], [function|nil limit_action], [int sum_pos], [bool including_self], [bool self_leave])
 Creates an Effect with Rush Ritual target and operation callbacks. Configure the returned Effect's activation type, code, category and other requirements, then register it. The comparison mode is one of RITUAL_*; material locations default to zero and material movement defaults to RD.RitualToGrave.
 Original/current selects which value of the Ritual monster sets the requirement. Material Level sums use Card.GetRitualLevel and ATK sums use Card.GetAttack in this snapshot; ORIGINAL does not universally mean reading every material's printed stat.
 Use this factory for the pinned Ritual scripts. Resolution chooses an Extra Deck monster, then a material route and a legal material Group. Canceling material selection returns to monster selection. The operation callback receives the selected materials and Ritual monster, not a numeric summon result.
@@ -2493,6 +2550,7 @@ Parameters:
   target_action: function|nil optional - Additional target-stage action; not called for chk==0.
   operation_action: function|nil optional - Additional resolution callback (e,tp,eg,ep,ev,re,r,rp,materials,summon_card) after the executor returns; not proof of a positive summon count.
   limit_action: function|nil optional - Runs after resolution cleanup even when no candidate remains.
+  sum_pos: int optional - Allowed summon positions, used for both the legality check and the summon. Defaults to POS_FACEUP.
   including_self: bool optional - Require the handler among selected materials; default false.
   self_leave: bool optional - Exclude the handler from materials and account for its departure when checking zones; default false.
 Returns:
@@ -2511,7 +2569,7 @@ Parameters:
   forced: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDBase.lua:163
+Source: Rush/Utilities/RDBase.lua:176
 
 ●any RushDuel.CreateTripleTribute(any source, any card, any desc, any value, any forced)
 Rush Duel helper declared in `RDSummon.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -2604,7 +2662,7 @@ Registers an EFFECT_MAXIMUM_MODE marker with the supplied reset. It does not cre
 Parameters:
   card: Card - Card receiving the marker.
   reset: int - Reset flags for the marker effect.
-Source: Rush/Utilities/RDMaximum.lua:123
+Source: Rush/Utilities/RDMaximum.lua:173
 
 ●any RushDuel.EnableUnionFusion(any card, any desc)
 Rush Duel helper declared in `RDFusion.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -2657,13 +2715,14 @@ Returns:
   Group|nil - Selected materials when execution reaches the return statement.
 Source: Rush/Utilities/RDFusion.lua:457
 
-●Card|nil,Group|nil RushDuel.ExecuteRitualSummon(Effect e, int tp, int type, table list, int chkf, Card|nil gc, function mat_move, [bool cancelable])
+●Card|nil,Group|nil RushDuel.ExecuteRitualSummon(Effect e, int tp, int pos, int type, table list, int chkf, Card|nil gc, function mat_move, [bool cancelable])
 Executes a prepared Ritual route list: chooses a summon candidate, optionally chooses among compatible material-source routes, selects materials, moves them, then calls Duel.SpecialSummon and CompleteProcedure.
 Returns the chosen Card and selected material Group. The pinned implementation ignores the numeric return from Duel.SpecialSummon; receiving a Card is not proof that the summon succeeded. Treat material Groups as borrowed unless explicitly retained for later use.
 With cancelable=true, canceling monster selection returns nil. Canceling material selection goes back to monster selection; it does not immediately leave this helper. Pass a validated route list produced by the matching Get*SummonData helper.
 Parameters:
   e: Effect - Source effect.
   tp: int - Selecting and summoning player.
+  pos: int - Summon position mask used when preparing the route.
   type: int - RITUAL_* material comparison mode matching the prepared route list.
   list: table - Prepared material-route entries from the matching Get*SummonData helper.
   chkf: int - Check flags from the route builder.
@@ -2673,7 +2732,43 @@ Parameters:
 Returns:
   Card|nil - Chosen summon candidate, or nil on permitted monster-selection cancellation; not a success count.
   Group|nil - Selected materials when execution reaches the return statement.
-Source: Rush/Utilities/RDRitual.lua:262
+Source: Rush/Utilities/RDRitual.lua:263
+
+●any RushDuel.FieldToGraveSpecialSummonCondition(any filter, any count, any location)
+Rush Duel helper declared in `RDSummon.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
+Parameters:
+  filter: any
+  count: any
+  location: any
+Returns:
+  any - Return contract has not been reviewed; inspect the source below.
+Source: Rush/Utilities/RDSummon.lua:492
+
+●any RushDuel.FieldToGraveSpecialSummonOperation(any e, any tp, any eg, any ep, any ev, any re, any r, any rp, any c)
+Rush Duel helper declared in `RDSummon.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
+Parameters:
+  e: any
+  tp: any
+  eg: any
+  ep: any
+  ev: any
+  re: any
+  r: any
+  rp: any
+  c: any
+Returns:
+  any - Return contract has not been reviewed; inspect the source below.
+Source: Rush/Utilities/RDSummon.lua:515
+
+●any RushDuel.FieldToGraveSpecialSummonTarget(any filter, any count, any location)
+Rush Duel helper declared in `RDSummon.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
+Parameters:
+  filter: any
+  count: any
+  location: any
+Returns:
+  any - Return contract has not been reviewed; inspect the source below.
+Source: Rush/Utilities/RDSummon.lua:502
 
 ●function RushDuel.Filter(function filter, ... any)
 Returns a one-card predicate that invokes filter(c, ...) with the captured extra arguments.
@@ -2736,7 +2831,7 @@ Parameters:
   ...: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDBase.lua:293
+Source: Rush/Utilities/RDBase.lua:328
 
 ●any RushDuel.FlatTable(... any)
 Rush Duel helper declared in `RDBase.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -2744,7 +2839,7 @@ Parameters:
   ...: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDBase.lua:278
+Source: Rush/Utilities/RDBase.lua:313
 
 ●any RushDuel.FusionCheckLocation(any e, any self_leave, any extra)
 Rush Duel helper declared in `RDFusion.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -2755,6 +2850,14 @@ Parameters:
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
 Source: Rush/Utilities/RDFusion.lua:512
+
+●any RushDuel.FusionConfirmFilter(any c)
+Rush Duel helper declared in `RDFusion.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
+Parameters:
+  c: any
+Returns:
+  any - Return contract has not been reviewed; inspect the source below.
+Source: Rush/Utilities/RDFusion.lua:620
 
 ●any RushDuel.FusionMaterialFilter(any c, any filter, any e)
 Rush Duel helper declared in `RDFusion.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -2948,7 +3051,7 @@ Parameters:
   mat: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDFusion.lua:624
+Source: Rush/Utilities/RDFusion.lua:628
 
 ●any RushDuel.FusionToDeckBottom(any tp, any mat)
 Rush Duel helper declared in `RDFusion.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -2957,7 +3060,7 @@ Parameters:
   mat: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDFusion.lua:632
+Source: Rush/Utilities/RDFusion.lua:636
 
 ●any RushDuel.FusionToGrave(any tp, any mat)
 Rush Duel helper declared in `RDFusion.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -2966,7 +3069,7 @@ Parameters:
   mat: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDFusion.lua:620
+Source: Rush/Utilities/RDFusion.lua:624
 
 ●any RushDuel.GetAnnouncableFusionMaterialCodes(any card, any target)
 Rush Duel helper declared in `RDFusion.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -2975,7 +3078,7 @@ Parameters:
   target: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDFusion.lua:641
+Source: Rush/Utilities/RDFusion.lua:645
 
 ●any RushDuel.GetAttachEffects(any card, any code)
 Rush Duel helper declared in `RDBase.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -2984,7 +3087,7 @@ Parameters:
   code: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDBase.lua:256
+Source: Rush/Utilities/RDBase.lua:291
 
 ●any RushDuel.GetBaseAttackOnDestroy(any c)
 Rush Duel helper declared in `RDFunction.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -3002,6 +3105,14 @@ Returns:
   any - Return contract has not been reviewed; inspect the source below.
 Source: Rush/Utilities/RDFunction.lua:178
 
+●any RushDuel.GetBaseDefenseOnDestroy(any c)
+Rush Duel helper declared in `RDFunction.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
+Parameters:
+  c: any
+Returns:
+  any - Return contract has not been reviewed; inspect the source below.
+Source: Rush/Utilities/RDFunction.lua:199
+
 ●any RushDuel.GetDeckBottomGroup(any player, any count)
 Rush Duel helper declared in `RDFunction.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
 Parameters:
@@ -3018,7 +3129,7 @@ Parameters:
   code: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDBase.lua:268
+Source: Rush/Utilities/RDBase.lua:303
 
 ●any RushDuel.GetFusionSummonData(any e, any tp, any pos, any matfilter, any spfilter, any exfilter, any s_range, any o_range, any including_self, any self_leave, any except, any effect)
 Rush Duel helper declared in `RDFusion.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -3057,7 +3168,7 @@ Parameters:
   mat: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:146
+Source: Rush/Utilities/RDRitual.lua:147
 
 ●any RushDuel.GetRitualMaterialGetter(any type)
 Rush Duel helper declared in `RDRitual.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -3065,13 +3176,14 @@ Parameters:
   type: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:82
+Source: Rush/Utilities/RDRitual.lua:83
 
-●any RushDuel.GetRitualSummonData(any e, any tp, any type, any matfilter, any spfilter, any exfilter, any s_range, any o_range, any including_self, any self_leave, any except, any effect)
+●any RushDuel.GetRitualSummonData(any e, any tp, any pos, any type, any matfilter, any spfilter, any exfilter, any s_range, any o_range, any including_self, any self_leave, any except, any effect)
 Rush Duel helper declared in `RDRitual.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
 Parameters:
   e: any
   tp: any
+  pos: any
   type: any
   matfilter: any
   spfilter: any
@@ -3084,7 +3196,7 @@ Parameters:
   effect: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:223
+Source: Rush/Utilities/RDRitual.lua:224
 
 ●any RushDuel.GetRitualTypeValue(any c, any type)
 Rush Duel helper declared in `RDRitual.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -3093,7 +3205,7 @@ Parameters:
   type: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:70
+Source: Rush/Utilities/RDRitual.lua:71
 
 ●int RushDuel.GetSZoneCount(int player, int max)
 Returns the available Spell & Trap Zone count capped by max.
@@ -3119,7 +3231,7 @@ Parameters:
   code: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDFunction.lua:251
+Source: Rush/Utilities/RDFunction.lua:261
 
 ●any RushDuel.GroupAllCount(any group, any filter, any count, ... any)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -3130,7 +3242,7 @@ Parameters:
   ...: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:427
+Source: Rush/Utilities/RDCondition.lua:431
 
 ●any RushDuel.GroupBor(any g, any func, ... any)
 Rush Duel helper declared in `RDFunction.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -3220,7 +3332,7 @@ Returns:
 Source: Rush/Utilities/RDFunction.lua:89
 
 ●void RushDuel.Init()
-Initializes Rush rules, tracking flags and function overrides, and schedules the opening-turn setup. The pinned special.lua calls this through Auxiliary.PreloadUds; an MDPro3 integration may install its own bootstrap. This function is not guarded against repeated calls: do not call it from every card script.
+Initializes Rush rules, tracking flags and function overrides, and schedules the opening-turn setup. The pinned special.lua calls this through Auxiliary.PreloadUds; an MDPro4 integration may install its own bootstrap. This function is not guarded against repeated calls: do not call it from every card script.
 Source: Rush/Utilities/RDRule.lua:10
 
 ●any RushDuel.InitFlag()
@@ -3314,7 +3426,7 @@ Parameters:
   target: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:184
+Source: Rush/Utilities/RDCondition.lua:188
 
 ●any RushDuel.IsCanAttachAttackAll(any card, any value)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -3323,7 +3435,7 @@ Parameters:
   value: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:273
+Source: Rush/Utilities/RDCondition.lua:277
 
 ●any RushDuel.IsCanAttachAttackNotChainTrap(any card)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -3331,7 +3443,7 @@ Parameters:
   card: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:341
+Source: Rush/Utilities/RDCondition.lua:345
 
 ●any RushDuel.IsCanAttachBattleIndes(any card, any value)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -3340,7 +3452,7 @@ Parameters:
   value: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:306
+Source: Rush/Utilities/RDCondition.lua:310
 
 ●any RushDuel.IsCanAttachCannotToDeckEffect(any card, any value)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -3349,7 +3461,7 @@ Parameters:
   value: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:331
+Source: Rush/Utilities/RDCondition.lua:335
 
 ●any RushDuel.IsCanAttachCannotToHandEffect(any card, any value)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -3358,7 +3470,7 @@ Parameters:
   value: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:321
+Source: Rush/Utilities/RDCondition.lua:325
 
 ●any RushDuel.IsCanAttachCannotTrigger(any card)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -3366,7 +3478,7 @@ Parameters:
   card: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:350
+Source: Rush/Utilities/RDCondition.lua:354
 
 ●any RushDuel.IsCanAttachDirectAttack(any card)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -3374,7 +3486,7 @@ Parameters:
   card: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:239
+Source: Rush/Utilities/RDCondition.lua:243
 
 ●any RushDuel.IsCanAttachDisableContinuous(any card)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -3382,7 +3494,7 @@ Parameters:
   card: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:346
+Source: Rush/Utilities/RDCondition.lua:350
 
 ●any RushDuel.IsCanAttachDoubleTribute(any card, any value)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -3391,7 +3503,7 @@ Parameters:
   value: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:277
+Source: Rush/Utilities/RDCondition.lua:281
 
 ●any RushDuel.IsCanAttachEffectIndes(any card, any player, any value)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -3401,7 +3513,7 @@ Parameters:
   value: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:316
+Source: Rush/Utilities/RDCondition.lua:320
 
 ●any RushDuel.IsCanAttachExtraAttack(any card, any value)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -3410,7 +3522,7 @@ Parameters:
   value: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:247
+Source: Rush/Utilities/RDCondition.lua:251
 
 ●any RushDuel.IsCanAttachExtraAttackMonster(any card, any value)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -3419,7 +3531,7 @@ Parameters:
   value: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:260
+Source: Rush/Utilities/RDCondition.lua:264
 
 ●any RushDuel.IsCanAttachOpponentTribute(any card, any player, any flag)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -3429,7 +3541,7 @@ Parameters:
   flag: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:299
+Source: Rush/Utilities/RDCondition.lua:303
 
 ●any RushDuel.IsCanAttachPierce(any card)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -3437,7 +3549,7 @@ Parameters:
   card: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:243
+Source: Rush/Utilities/RDCondition.lua:247
 
 ●any RushDuel.IsCanAttachTripleTribute(any card, any value)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -3446,7 +3558,7 @@ Parameters:
   value: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:288
+Source: Rush/Utilities/RDCondition.lua:292
 
 ●any RushDuel.IsCanAttack(any card)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -3454,7 +3566,7 @@ Parameters:
   card: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:231
+Source: Rush/Utilities/RDCondition.lua:235
 
 ●any RushDuel.IsCanBeDoubleFusionMaterial(any card, any code)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -3472,7 +3584,7 @@ Parameters:
   rc: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:111
+Source: Rush/Utilities/RDRitual.lua:112
 
 ●bool RushDuel.IsCanBeSpecialSummoned(Card card, Effect effect, int player, int position)
 Calls card:IsCanBeSpecialSummoned(effect,0,player,false,false,position). This is a legality predicate for an ordinary effect Special Summon to that player, with neither summoning conditions nor revive limits bypassed.
@@ -3493,7 +3605,7 @@ Parameters:
   code: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:162
+Source: Rush/Utilities/RDCondition.lua:166
 
 ●any RushDuel.IsCanBeUnionFusionMaterial2(any card, any code1, any code2)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -3503,7 +3615,7 @@ Parameters:
   code2: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:173
+Source: Rush/Utilities/RDCondition.lua:177
 
 ●any RushDuel.IsCanChangeAttackTarget(any card)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -3511,7 +3623,7 @@ Parameters:
   card: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:394
+Source: Rush/Utilities/RDCondition.lua:398
 
 ●any RushDuel.IsCanChangeCode(any card, any code)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -3548,7 +3660,7 @@ Parameters:
   race: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:355
+Source: Rush/Utilities/RDCondition.lua:359
 
 ●any RushDuel.IsCanDoubleTribute(any card, any target)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -3557,7 +3669,7 @@ Parameters:
   target: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:380
+Source: Rush/Utilities/RDCondition.lua:384
 
 ●bool RushDuel.IsCanFusionSummon(any e, any tp, any pos, any matfilter, any spfilter, any exfilter, any s_range, any o_range, any mat_check, any including_self, any self_leave, any except)
 Checks whether a Fusion candidate and legal material selection exist, including the material-group and zone restriction. This predicate does not open the monster/material selection prompts.
@@ -3579,12 +3691,13 @@ Returns:
   bool - Whether at least one supported summon route exists.
 Source: Rush/Utilities/RDFusion.lua:528
 
-●bool RushDuel.IsCanRitualSummon(any e, any tp, any type, any matfilter, any spfilter, any exfilter, any s_range, any o_range, any mat_check, any including_self, any self_leave, any except)
+●bool RushDuel.IsCanRitualSummon(any e, any tp, any pos, any type, any matfilter, any spfilter, any exfilter, any s_range, any o_range, any mat_check, any including_self, any self_leave, any except)
 Checks whether a Ritual candidate and legal material selection exist, including the material-group and zone restriction. This predicate does not open the monster/material selection prompts.
 Advanced helper used by CreateRitualEffect: pass explicit location masks and the remaining builder arguments. The factory normalizes optional inputs for ordinary card scripts; calling this lower-level function with omitted location arguments is not equivalent.
 Parameters:
   e: any
   tp: any
+  pos: any
   type: any
   matfilter: any
   spfilter: any
@@ -3597,7 +3710,7 @@ Parameters:
   except: any
 Returns:
   bool - Whether at least one supported summon route exists.
-Source: Rush/Utilities/RDRitual.lua:339
+Source: Rush/Utilities/RDRitual.lua:340
 
 ●any RushDuel.IsDefense(any card, any def)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -3649,7 +3762,7 @@ Parameters:
   code: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:235
+Source: Rush/Utilities/RDCondition.lua:239
 
 ●any RushDuel.IsHasContinuousEffect(any card)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -3733,7 +3846,7 @@ Parameters:
   expect: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:422
+Source: Rush/Utilities/RDCondition.lua:426
 
 ●any RushDuel.IsPlayerCanActivateTrap(any player)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -3741,7 +3854,7 @@ Parameters:
   player: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:413
+Source: Rush/Utilities/RDCondition.lua:417
 
 ●any RushDuel.IsPlayerCanActivateTrapBattle(any player)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -3749,7 +3862,7 @@ Parameters:
   player: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:417
+Source: Rush/Utilities/RDCondition.lua:421
 
 ●any RushDuel.IsPlayerCanUseRaceAttack(any player, any race)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -3758,7 +3871,7 @@ Parameters:
   race: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:400
+Source: Rush/Utilities/RDCondition.lua:404
 
 ●any RushDuel.IsPlayerDrawInThisTurn(any player)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -3792,7 +3905,7 @@ Parameters:
   atk: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:222
+Source: Rush/Utilities/RDCondition.lua:226
 
 ●any RushDuel.IsPreviousAttackAbove(any card, any atk)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -3801,7 +3914,7 @@ Parameters:
   atk: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:226
+Source: Rush/Utilities/RDCondition.lua:230
 
 ●any RushDuel.IsPreviousAttribute(any card, any attr)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -3810,7 +3923,7 @@ Parameters:
   attr: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:202
+Source: Rush/Utilities/RDCondition.lua:206
 
 ●any RushDuel.IsPreviousCode(any card, any code)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -3819,7 +3932,7 @@ Parameters:
   code: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:194
+Source: Rush/Utilities/RDCondition.lua:198
 
 ●any RushDuel.IsPreviousControler(any card, any player)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -3828,7 +3941,7 @@ Parameters:
   player: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:190
+Source: Rush/Utilities/RDCondition.lua:194
 
 ●any RushDuel.IsPreviousLevel(any card, any level)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -3837,7 +3950,7 @@ Parameters:
   level: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:210
+Source: Rush/Utilities/RDCondition.lua:214
 
 ●any RushDuel.IsPreviousLevelAbove(any card, any level)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -3846,7 +3959,7 @@ Parameters:
   level: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:214
+Source: Rush/Utilities/RDCondition.lua:218
 
 ●any RushDuel.IsPreviousLevelBelow(any card, any level)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -3855,7 +3968,7 @@ Parameters:
   level: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:218
+Source: Rush/Utilities/RDCondition.lua:222
 
 ●bool RushDuel.IsPreviousMaximumMode(Card card)
 Checks the Maximum type bit, Maximum Summon type and previous on-field overlay count. Use when an effect needs to know that components were attached before the card left the field.
@@ -3872,7 +3985,7 @@ Parameters:
   race: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:206
+Source: Rush/Utilities/RDCondition.lua:210
 
 ●any RushDuel.IsPreviousType(any card, any type)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -3881,7 +3994,7 @@ Parameters:
   type: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:198
+Source: Rush/Utilities/RDCondition.lua:202
 
 ●any RushDuel.IsSameCode(any card1, any card2)
 Rush Duel helper declared in `RDLegend.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -3957,7 +4070,7 @@ Parameters:
   e: Effect - Effect whose handler is checked.
 Returns:
   bool|nil - Truthy when the Maximum marker and components are present.
-Source: Rush/Utilities/RDMaximum.lua:133
+Source: Rush/Utilities/RDMaximum.lua:183
 
 ●any RushDuel.MaximumMonster(any e, any c)
 Rush Duel helper declared in `RDMaximum.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -3977,13 +4090,58 @@ Returns:
   any - Return contract has not been reviewed; inspect the source below.
 Source: Rush/Utilities/RDMaximum.lua:32
 
+●any RushDuel.MaximumRedirectCheck(any e, any tp, any eg, any ep, any ev, any re, any r, any rp)
+Rush Duel helper declared in `RDMaximum.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
+Parameters:
+  e: any
+  tp: any
+  eg: any
+  ep: any
+  ev: any
+  re: any
+  r: any
+  rp: any
+Returns:
+  any - Return contract has not been reviewed; inspect the source below.
+Source: Rush/Utilities/RDMaximum.lua:139
+
+●any RushDuel.MaximumRedirectCondition(any e, any tp, any eg, any ep, any ev, any re, any r, any rp)
+Rush Duel helper declared in `RDMaximum.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
+Parameters:
+  e: any
+  tp: any
+  eg: any
+  ep: any
+  ev: any
+  re: any
+  r: any
+  rp: any
+Returns:
+  any - Return contract has not been reviewed; inspect the source below.
+Source: Rush/Utilities/RDMaximum.lua:154
+
+●any RushDuel.MaximumRedirectOperation(any e, any tp, any eg, any ep, any ev, any re, any r, any rp)
+Rush Duel helper declared in `RDMaximum.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
+Parameters:
+  e: any
+  tp: any
+  eg: any
+  ep: any
+  ev: any
+  re: any
+  r: any
+  rp: any
+Returns:
+  any - Return contract has not been reviewed; inspect the source below.
+Source: Rush/Utilities/RDMaximum.lua:157
+
 ●any RushDuel.MaximumSummonCheck(any g)
 Rush Duel helper declared in `RDMaximum.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
 Parameters:
   g: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDMaximum.lua:72
+Source: Rush/Utilities/RDMaximum.lua:89
 
 ●any RushDuel.MaximumSummonCondition(any left_code, any right_code)
 Rush Duel helper declared in `RDMaximum.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -3992,7 +4150,7 @@ Parameters:
   right_code: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDMaximum.lua:75
+Source: Rush/Utilities/RDMaximum.lua:92
 
 ●any RushDuel.MaximumSummonFilter(any c, any e, any tp, any left_code, any right_code)
 Rush Duel helper declared in `RDMaximum.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -4004,7 +4162,7 @@ Parameters:
   right_code: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDMaximum.lua:69
+Source: Rush/Utilities/RDMaximum.lua:86
 
 ●any RushDuel.MaximumSummonOperation(any left_code, any right_code)
 Rush Duel helper declared in `RDMaximum.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -4013,7 +4171,7 @@ Parameters:
   right_code: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDMaximum.lua:100
+Source: Rush/Utilities/RDMaximum.lua:117
 
 ●any RushDuel.MaximumSummonTarget(any left_code, any right_code)
 Rush Duel helper declared in `RDMaximum.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -4022,7 +4180,7 @@ Parameters:
   right_code: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDMaximum.lua:86
+Source: Rush/Utilities/RDMaximum.lua:103
 
 ●any RushDuel.MaximumSummonValue(any e, any c)
 Rush Duel helper declared in `RDMaximum.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -4031,7 +4189,7 @@ Parameters:
   c: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDMaximum.lua:118
+Source: Rush/Utilities/RDMaximum.lua:135
 
 ●any RushDuel.MultiChooseEffectTarget(any target)
 Rush Duel helper declared in `RDBase.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -4039,7 +4197,7 @@ Parameters:
   target: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDBase.lua:230
+Source: Rush/Utilities/RDBase.lua:265
 
 ●function RushDuel.NoCostCheck(function cost, int flag_effect)
 Wraps a cost callback with a Rush cost-waiver check. An applicable player effect with the specified code waives the cost when its value is 1 or its value callback returns true; otherwise the original cost callback receives all arguments.
@@ -4056,7 +4214,16 @@ Parameters:
   card: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDBase.lua:87
+Source: Rush/Utilities/RDBase.lua:88
+
+●any RushDuel.OnlySpecialSummonByEffect(any card, any filter)
+Rush Duel helper declared in `RDBase.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
+Parameters:
+  card: any
+  filter: any
+Returns:
+  any - Return contract has not been reviewed; inspect the source below.
+Source: Rush/Utilities/RDBase.lua:103
 
 ●any RushDuel.OverrideFunction()
 Rush Duel helper declared in `RDRule.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -4174,7 +4341,7 @@ Parameters:
   type: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:175
+Source: Rush/Utilities/RDRitual.lua:176
 
 ●any RushDuel.RitualCheckAdditionalAttack(any c, any rc)
 Rush Duel helper declared in `RDRitual.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -4183,7 +4350,7 @@ Parameters:
   rc: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:101
+Source: Rush/Utilities/RDRitual.lua:102
 
 ●any RushDuel.RitualCheckAdditionalLevel(any c, any rc)
 Rush Duel helper declared in `RDRitual.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -4192,7 +4359,7 @@ Parameters:
   rc: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:90
+Source: Rush/Utilities/RDRitual.lua:91
 
 ●any RushDuel.RitualChecker(any mg, any rc, any tp, any type, any gc)
 Rush Duel helper declared in `RDRitual.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -4204,7 +4371,7 @@ Parameters:
   gc: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:193
+Source: Rush/Utilities/RDRitual.lua:194
 
 ●any RushDuel.RitualCheckLocation(any e, any self_leave, any extra)
 Rush Duel helper declared in `RDRitual.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -4214,7 +4381,7 @@ Parameters:
   extra: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:320
+Source: Rush/Utilities/RDRitual.lua:321
 
 ●any RushDuel.RitualMaterialFilter(any c, any type, any filter, any e)
 Rush Duel helper declared in `RDRitual.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -4225,9 +4392,9 @@ Parameters:
   e: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:128
+Source: Rush/Utilities/RDRitual.lua:129
 
-●any RushDuel.RitualOperation(any card, any type, any matfilter, any spfilter, any exfilter, any s_range, any o_range, any mat_check, any mat_move, any including_self, any self_leave, any action, any limit)
+●any RushDuel.RitualOperation(any card, any type, any matfilter, any spfilter, any exfilter, any s_range, any o_range, any mat_check, any mat_move, any including_self, any self_leave, any pos, any action, any limit)
 Rush Duel helper declared in `RDRitual.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
 Parameters:
   card: any
@@ -4241,18 +4408,20 @@ Parameters:
   mat_move: any
   including_self: any
   self_leave: any
+  pos: any
   action: any
   limit: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:368
+Source: Rush/Utilities/RDRitual.lua:369
 
-●any RushDuel.RitualSpecialSummonFilter(any c, any e, any tp, any type, any mat, any f, any gc, any chkf, any filter)
+●any RushDuel.RitualSpecialSummonFilter(any c, any e, any tp, any pos, any type, any mat, any f, any gc, any chkf, any filter)
 Rush Duel helper declared in `RDRitual.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
 Parameters:
   c: any
   e: any
   tp: any
+  pos: any
   type: any
   mat: any
   f: any
@@ -4261,11 +4430,10 @@ Parameters:
   filter: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:132
+Source: Rush/Utilities/RDRitual.lua:133
 
-●any RushDuel.RitualSummon(any type, any matfilter, any spfilter, any exfilter, any s_range, any o_range, any mat_check, any mat_move, any e, any tp, any break_effect, any including_self, any self_leave)
-Known limitation in the pinned RDRitual.lua: this direct action wrapper reads card.ritual_mat_filter, but card is neither a parameter nor a local variable. Without an unrelated global card value it errors before selecting or summoning.
-No imported card script directly calls this wrapper. Use CreateRitualEffect and its generated operation for ordinary Ritual effects; do not create a global card variable to work around the missing reference. The vendored source is preserved for provenance.
+●Card|nil RushDuel.RitualSummon(any type, any matfilter, any spfilter, any exfilter, any s_range, any o_range, any mat_check, any mat_move, any e, any tp, int pos, any break_effect, any including_self, any self_leave)
+Performs a Rush Ritual Summon during resolution when a legal material route exists. Pass the summon position after tp and supply the material movement callback.
 Parameters:
   type: any
   matfilter: any
@@ -4277,14 +4445,15 @@ Parameters:
   mat_move: any
   e: any
   tp: any
+  pos: int - Allowed summon positions.
   break_effect: any
   including_self: any
   self_leave: any
 Returns:
-  any - No reliable completion contract in the stock environment because of the unresolved card reference.
-Source: Rush/Utilities/RDRitual.lua:395
+  Card|nil - Chosen Ritual Monster, or nil when no route exists.
+Source: Rush/Utilities/RDRitual.lua:396
 
-●any RushDuel.RitualTarget(any card, any type, any matfilter, any spfilter, any exfilter, any s_range, any o_range, any mat_check, any including_self, any self_leave, any action)
+●any RushDuel.RitualTarget(any card, any type, any matfilter, any spfilter, any exfilter, any s_range, any o_range, any mat_check, any including_self, any self_leave, any pos, any action)
 Rush Duel helper declared in `RDRitual.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
 Parameters:
   card: any
@@ -4297,10 +4466,11 @@ Parameters:
   mat_check: any
   including_self: any
   self_leave: any
+  pos: any
   action: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:346
+Source: Rush/Utilities/RDRitual.lua:347
 
 ●any RushDuel.RitualToDeck(any tp, any mat)
 Rush Duel helper declared in `RDRitual.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -4309,7 +4479,7 @@ Parameters:
   mat: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:445
+Source: Rush/Utilities/RDRitual.lua:481
 
 ●any RushDuel.RitualToDeckBottom(any tp, any mat)
 Rush Duel helper declared in `RDRitual.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -4318,7 +4488,7 @@ Parameters:
   mat: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:453
+Source: Rush/Utilities/RDRitual.lua:489
 
 ●any RushDuel.RitualToGrave(any tp, any mat)
 Rush Duel helper declared in `RDRitual.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -4327,7 +4497,7 @@ Parameters:
   mat: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:441
+Source: Rush/Utilities/RDRitual.lua:477
 
 ●any RushDuel.RitualTypeFilter(any c, any type)
 Rush Duel helper declared in `RDRitual.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -4336,7 +4506,7 @@ Parameters:
   type: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:58
+Source: Rush/Utilities/RDRitual.lua:59
 
 ●Group|nil RushDuel.Select(int hint, int player, Group group, function|nil check, bool cancelable, int min, int max, ... any)
 Displays the supplied selection hint, then selects cards from group. Without check it uses Select or CancelableSelect; with check it uses SelectSubGroup. Always guard a cancelable result before dereferencing it.
@@ -4496,7 +4666,7 @@ Parameters:
   gc: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:165
+Source: Rush/Utilities/RDRitual.lua:166
 
 ●any RushDuel.SendDeckBottomToGraveAndExists(any player, any card_count, any filter, any count, any expect)
 Rush Duel helper declared in `RDAction.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -4703,7 +4873,7 @@ Parameters:
   hint: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDBase.lua:102
+Source: Rush/Utilities/RDBase.lua:115
 
 ●any RushDuel.SetFusionEffectParameter(any e)
 Rush Duel helper declared in `RDFusion.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -5194,6 +5364,17 @@ Source: Rush/Utilities/RDValue.lua:108
 #####################################################
 
 ========== RushDuel ==========
+●any RD.ActionOnNextSelfDrawPhaseEnd(any hint, any e, any player, any operation)
+Rush Duel helper declared in `RDAction.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
+Parameters:
+  hint: any
+  e: any
+  player: any
+  operation: any
+Returns:
+  any - Return contract has not been reviewed; inspect the source below.
+Source: Rush/Utilities/RDAction.lua:627
+
 ●any RD.AddCodeFusionMaterial(any codes, any funcs, any code)
 Rush Duel helper declared in `RDFusion.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
 Parameters:
@@ -5209,7 +5390,7 @@ Accepts passcodes or flat tables of passcodes, registering each through Auxiliar
 Parameters:
   card: Card - Card whose script mentions these passcodes.
   ...: int|table - Passcodes or flat tables of passcodes.
-Source: Rush/Utilities/RDBase.lua:244
+Source: Rush/Utilities/RDBase.lua:279
 
 ●any RD.AddContinuousEffect(any c, ... any)
 Rush Duel helper declared in `RDContinuous.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -5219,6 +5400,20 @@ Parameters:
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
 Source: Rush/Utilities/RDContinuous.lua:5
+
+●any RD.AddFieldToGraveSpecialSummonProcedure(any card, any desc, any filter, any location, any count, any value, any position)
+Rush Duel helper declared in `RDSummon.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
+Parameters:
+  card: any
+  desc: any
+  filter: any
+  location: any
+  count: any
+  value: any
+  position: any
+Returns:
+  any - Return contract has not been reviewed; inspect the source below.
+Source: Rush/Utilities/RDSummon.lua:485
 
 ●any RD.AddFuncFusionMaterial(any codes, any funcs, any func)
 Rush Duel helper declared in `RDFusion.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -5409,7 +5604,7 @@ Parameters:
   code: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDFunction.lua:241
+Source: Rush/Utilities/RDFunction.lua:251
 
 ●any RD.AdvanceCheckCondition(any e, any tp, any eg, any ep, any ev, any re, any r, any rp)
 Rush Duel helper declared in `RDSummon.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -5493,7 +5688,7 @@ Source: Rush/Utilities/RDSummon.lua:303
 Loads c<code>.lua for an alternate-art card that shares its implementation.
 Parameters:
   code: int - Source card passcode.
-Source: Rush/Utilities/RDBase.lua:68
+Source: Rush/Utilities/RDBase.lua:69
 
 ●any RD.AnnounceCodes(any player, any codes)
 Rush Duel helper declared in `RDFunction.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -5502,7 +5697,7 @@ Parameters:
   codes: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDFunction.lua:200
+Source: Rush/Utilities/RDFunction.lua:210
 
 ●any RD.AnnounceFusionMaterialCode(any player, any card, any target)
 Rush Duel helper declared in `RDFusion.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -5512,7 +5707,7 @@ Parameters:
   target: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDFusion.lua:653
+Source: Rush/Utilities/RDFusion.lua:657
 
 ●void RD.AttachAtkDef(Effect e, Card card, int|function|nil atk, int|function|nil def, [int reset], [bool forced])
 Registers a single-card EFFECT_UPDATE_ATTACK effect for nonzero, non-nil atk, and an EFFECT_UPDATE_DEFENSE effect for nonzero, non-nil def only when RD.IsCanChangeDef(card) passes. That predicate is card:IsDefenseAbove(0) and not RD.IsMaximumMode(card): it requires the core's valid, nonnegative DEF check and excludes Maximum-mode monsters. It does not block the ATK branch.
@@ -5999,7 +6194,7 @@ Parameters:
   range: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDBase.lua:73
+Source: Rush/Utilities/RDBase.lua:74
 
 ●any RD.CanRecover(any desc, any player, any recover, any break_effect)
 Rush Duel helper declared in `RDAction.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -6012,9 +6207,8 @@ Returns:
   any - Return contract has not been reviewed; inspect the source below.
 Source: Rush/Utilities/RDAction.lua:606
 
-●any RD.CanRitualSummon(any desc, any type, any matfilter, any spfilter, any exfilter, any s_range, any o_range, any mat_check, any mat_move, any e, any tp, any break_effect, any including_self, any self_leave)
-Known limitation in the pinned RDRitual.lua: this direct action wrapper reads card.ritual_mat_filter, but card is neither a parameter nor a local variable. Without an unrelated global card value it errors before selecting or summoning.
-No imported card script directly calls this wrapper. Use CreateRitualEffect and its generated operation for ordinary Ritual effects; do not create a global card variable to work around the missing reference. The vendored source is preserved for provenance.
+●Card|nil RD.CanRitualSummon(any desc, any type, any matfilter, any spfilter, any exfilter, any s_range, any o_range, any mat_check, any mat_move, any e, any tp, int pos, any break_effect, any including_self, any self_leave)
+Offers an optional Ritual Summon during resolution. If a legal route exists, the player receives the yes/no prompt identified by desc. Canceling monster selection returns to that prompt.
 Parameters:
   desc: any
   type: any
@@ -6027,12 +6221,29 @@ Parameters:
   mat_move: any
   e: any
   tp: any
+  pos: int - Allowed summon positions.
   break_effect: any
   including_self: any
   self_leave: any
 Returns:
-  any - No reliable completion contract in the stock environment because of the unresolved card reference.
-Source: Rush/Utilities/RDRitual.lua:416
+  Card|nil - Chosen Ritual Monster, or nil if the player declines or there is no route.
+Source: Rush/Utilities/RDRitual.lua:417
+
+●Card|nil RD.CanRitualSummonWithMaterial(any desc, any type, Card|Group mat, any spfilter, function mat_move, any e, any tp, int pos, any break_effect)
+Offers an optional Ritual Summon using previously chosen materials. Pass the materials in mat, the movement callback in mat_move and the allowed positions in pos. The helper confirms hidden materials and passes the original mat to the movement callback.
+Parameters:
+  desc: any
+  type: any
+  mat: Card|Group - Previously selected materials.
+  spfilter: any
+  mat_move: function - Called with tp, mat and e.
+  e: any
+  tp: any
+  pos: int - Allowed summon positions.
+  break_effect: any
+Returns:
+  Card|nil - Chosen Ritual Monster, or nil when declined or unavailable.
+Source: Rush/Utilities/RDRitual.lua:442
 
 ●Group|nil RD.CanSelect(any desc, any hint, any player, any group, any check, any min, any max, ... any)
 Asks the player whether to select. Declining returns nil; canceling the card selection returns to the yes/no prompt. A completed selection returns its Group.
@@ -6280,7 +6491,7 @@ Parameters:
   funcs: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDFunction.lua:217
+Source: Rush/Utilities/RDFunction.lua:227
 
 ●any RD.CheckFusionMaterialsStep(any c, any mg, any sg, any fc, any sub, any fun1, any fun2, ... any)
 Rush Duel helper declared in `RDFunction.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -6295,7 +6506,7 @@ Parameters:
   ...: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDFunction.lua:224
+Source: Rush/Utilities/RDFunction.lua:234
 
 ●any RD.CheckRitualMaterial(any tp, any rc, any type, any mat, any gc)
 Rush Duel helper declared in `RDRitual.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -6307,7 +6518,7 @@ Parameters:
   gc: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:155
+Source: Rush/Utilities/RDRitual.lua:156
 
 ●any RD.CheckUnionEquip(any e, any c, any ec)
 Rush Duel helper declared in `RDUnion.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -6344,7 +6555,7 @@ Parameters:
   e: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:440
+Source: Rush/Utilities/RDCondition.lua:444
 
 ●any RD.ConditionSummonOrSpecialSummonMainPhase(any e)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -6352,7 +6563,7 @@ Parameters:
   e: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:436
+Source: Rush/Utilities/RDCondition.lua:440
 
 ●any RD.ConditionSummonTurn(any e)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -6360,7 +6571,7 @@ Parameters:
   e: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:432
+Source: Rush/Utilities/RDCondition.lua:436
 
 ●any RD.ConfirmCardFilter(any c)
 Rush Duel helper declared in `RDRitual.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -6368,7 +6579,7 @@ Parameters:
   c: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:219
+Source: Rush/Utilities/RDRitual.lua:220
 
 ●any RD.ContactFusionCondition(any e, any c)
 Rush Duel helper declared in `RDFusion.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -7390,7 +7601,7 @@ Parameters:
   limit: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDBase.lua:136
+Source: Rush/Utilities/RDBase.lua:149
 
 ●Effect RD.CreateFusionEffect(Card card, [function|nil matfilter], [function|nil spfilter], [function|nil exfilter], [int s_range], [int o_range], [function|nil mat_check], [function mat_move], [function|nil target_action], [function|nil operation_action], [function|nil limit_action], [int sum_pos], [bool including_self], [bool self_leave])
 Creates an Effect with Rush Fusion target and operation callbacks. It does not register an activation: set type, code, category, description and any costs on the returned Effect, then register it. Locations default to zero, material movement to RD.FusionToGrave, and summon position to POS_FACEUP.
@@ -7449,7 +7660,7 @@ Parameters:
   reset: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDBase.lua:152
+Source: Rush/Utilities/RDBase.lua:165
 
 ●any RD.CreateLimitAttackCountEffect(any e, any desc, any count, any player, any s_range, any o_range, any reset)
 Rush Duel helper declared in `RDLimit.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -7479,7 +7690,7 @@ Parameters:
   operation2: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDBase.lua:182
+Source: Rush/Utilities/RDBase.lua:195
 
 ●any RD.CreateMultiChooseEffect3(any card, any condition, any cost, any hint1, any target1, any operation1, any hint2, any target2, any operation2, any hint3, any target3, any operation3)
 Rush Duel helper declared in `RDBase.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -7498,7 +7709,23 @@ Parameters:
   operation3: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDBase.lua:204
+Source: Rush/Utilities/RDBase.lua:217
+
+●any RD.CreateMultiChooseEffectSpell(any card, any condition, any cost, any hint1, any target1, any operation1, any hint2, any target2, any operation2)
+Rush Duel helper declared in `RDBase.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
+Parameters:
+  card: any
+  condition: any
+  cost: any
+  hint1: any
+  target1: any
+  operation1: any
+  hint2: any
+  target2: any
+  operation2: any
+Returns:
+  any - Return contract has not been reviewed; inspect the source below.
+Source: Rush/Utilities/RDBase.lua:244
 
 ●any RD.CreateNoBattleDamageEffect(any e, any desc, any player, any s_range, any o_range, any reset)
 Rush Duel helper declared in `RDLimit.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -7587,7 +7814,7 @@ Parameters:
   value: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDBase.lua:123
+Source: Rush/Utilities/RDBase.lua:136
 
 ●any RD.CreateRaceCannotAttackEffect(any e, any desc, any race, any player, any s_range, any o_range, any reset)
 Rush Duel helper declared in `RDLimit.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -7603,7 +7830,7 @@ Returns:
   any - Return contract has not been reviewed; inspect the source below.
 Source: Rush/Utilities/RDLimit.lua:45
 
-●Effect RD.CreateRitualEffect(Card card, int type, [function|nil matfilter], [function|nil spfilter], [function|nil exfilter], [int s_range], [int o_range], [function|nil mat_check], [function mat_move], [function|nil target_action], [function|nil operation_action], [function|nil limit_action], [bool including_self], [bool self_leave])
+●Effect RD.CreateRitualEffect(Card card, int type, [function|nil matfilter], [function|nil spfilter], [function|nil exfilter], [int s_range], [int o_range], [function|nil mat_check], [function mat_move], [function|nil target_action], [function|nil operation_action], [function|nil limit_action], [int sum_pos], [bool including_self], [bool self_leave])
 Creates an Effect with Rush Ritual target and operation callbacks. Configure the returned Effect's activation type, code, category and other requirements, then register it. The comparison mode is one of RITUAL_*; material locations default to zero and material movement defaults to RD.RitualToGrave.
 Original/current selects which value of the Ritual monster sets the requirement. Material Level sums use Card.GetRitualLevel and ATK sums use Card.GetAttack in this snapshot; ORIGINAL does not universally mean reading every material's printed stat.
 Use this factory for the pinned Ritual scripts. Resolution chooses an Extra Deck monster, then a material route and a legal material Group. Canceling material selection returns to monster selection. The operation callback receives the selected materials and Ritual monster, not a numeric summon result.
@@ -7620,6 +7847,7 @@ Parameters:
   target_action: function|nil optional - Additional target-stage action; not called for chk==0.
   operation_action: function|nil optional - Additional resolution callback (e,tp,eg,ep,ev,re,r,rp,materials,summon_card) after the executor returns; not proof of a positive summon count.
   limit_action: function|nil optional - Runs after resolution cleanup even when no candidate remains.
+  sum_pos: int optional - Allowed summon positions, used for both the legality check and the summon. Defaults to POS_FACEUP.
   including_self: bool optional - Require the handler among selected materials; default false.
   self_leave: bool optional - Exclude the handler from materials and account for its departure when checking zones; default false.
 Returns:
@@ -7638,7 +7866,7 @@ Parameters:
   forced: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDBase.lua:163
+Source: Rush/Utilities/RDBase.lua:176
 
 ●any RD.CreateTripleTribute(any source, any card, any desc, any value, any forced)
 Rush Duel helper declared in `RDSummon.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -7731,7 +7959,7 @@ Registers an EFFECT_MAXIMUM_MODE marker with the supplied reset. It does not cre
 Parameters:
   card: Card - Card receiving the marker.
   reset: int - Reset flags for the marker effect.
-Source: Rush/Utilities/RDMaximum.lua:123
+Source: Rush/Utilities/RDMaximum.lua:173
 
 ●any RD.EnableUnionFusion(any card, any desc)
 Rush Duel helper declared in `RDFusion.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -7784,13 +8012,14 @@ Returns:
   Group|nil - Selected materials when execution reaches the return statement.
 Source: Rush/Utilities/RDFusion.lua:457
 
-●Card|nil,Group|nil RD.ExecuteRitualSummon(Effect e, int tp, int type, table list, int chkf, Card|nil gc, function mat_move, [bool cancelable])
+●Card|nil,Group|nil RD.ExecuteRitualSummon(Effect e, int tp, int pos, int type, table list, int chkf, Card|nil gc, function mat_move, [bool cancelable])
 Executes a prepared Ritual route list: chooses a summon candidate, optionally chooses among compatible material-source routes, selects materials, moves them, then calls Duel.SpecialSummon and CompleteProcedure.
 Returns the chosen Card and selected material Group. The pinned implementation ignores the numeric return from Duel.SpecialSummon; receiving a Card is not proof that the summon succeeded. Treat material Groups as borrowed unless explicitly retained for later use.
 With cancelable=true, canceling monster selection returns nil. Canceling material selection goes back to monster selection; it does not immediately leave this helper. Pass a validated route list produced by the matching Get*SummonData helper.
 Parameters:
   e: Effect - Source effect.
   tp: int - Selecting and summoning player.
+  pos: int - Summon position mask used when preparing the route.
   type: int - RITUAL_* material comparison mode matching the prepared route list.
   list: table - Prepared material-route entries from the matching Get*SummonData helper.
   chkf: int - Check flags from the route builder.
@@ -7800,7 +8029,43 @@ Parameters:
 Returns:
   Card|nil - Chosen summon candidate, or nil on permitted monster-selection cancellation; not a success count.
   Group|nil - Selected materials when execution reaches the return statement.
-Source: Rush/Utilities/RDRitual.lua:262
+Source: Rush/Utilities/RDRitual.lua:263
+
+●any RD.FieldToGraveSpecialSummonCondition(any filter, any count, any location)
+Rush Duel helper declared in `RDSummon.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
+Parameters:
+  filter: any
+  count: any
+  location: any
+Returns:
+  any - Return contract has not been reviewed; inspect the source below.
+Source: Rush/Utilities/RDSummon.lua:492
+
+●any RD.FieldToGraveSpecialSummonOperation(any e, any tp, any eg, any ep, any ev, any re, any r, any rp, any c)
+Rush Duel helper declared in `RDSummon.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
+Parameters:
+  e: any
+  tp: any
+  eg: any
+  ep: any
+  ev: any
+  re: any
+  r: any
+  rp: any
+  c: any
+Returns:
+  any - Return contract has not been reviewed; inspect the source below.
+Source: Rush/Utilities/RDSummon.lua:515
+
+●any RD.FieldToGraveSpecialSummonTarget(any filter, any count, any location)
+Rush Duel helper declared in `RDSummon.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
+Parameters:
+  filter: any
+  count: any
+  location: any
+Returns:
+  any - Return contract has not been reviewed; inspect the source below.
+Source: Rush/Utilities/RDSummon.lua:502
 
 ●function RD.Filter(function filter, ... any)
 Returns a one-card predicate that invokes filter(c, ...) with the captured extra arguments.
@@ -7863,7 +8128,7 @@ Parameters:
   ...: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDBase.lua:293
+Source: Rush/Utilities/RDBase.lua:328
 
 ●any RD.FlatTable(... any)
 Rush Duel helper declared in `RDBase.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -7871,7 +8136,7 @@ Parameters:
   ...: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDBase.lua:278
+Source: Rush/Utilities/RDBase.lua:313
 
 ●any RD.FusionCheckLocation(any e, any self_leave, any extra)
 Rush Duel helper declared in `RDFusion.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -7882,6 +8147,14 @@ Parameters:
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
 Source: Rush/Utilities/RDFusion.lua:512
+
+●any RD.FusionConfirmFilter(any c)
+Rush Duel helper declared in `RDFusion.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
+Parameters:
+  c: any
+Returns:
+  any - Return contract has not been reviewed; inspect the source below.
+Source: Rush/Utilities/RDFusion.lua:620
 
 ●any RD.FusionMaterialFilter(any c, any filter, any e)
 Rush Duel helper declared in `RDFusion.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -8075,7 +8348,7 @@ Parameters:
   mat: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDFusion.lua:624
+Source: Rush/Utilities/RDFusion.lua:628
 
 ●any RD.FusionToDeckBottom(any tp, any mat)
 Rush Duel helper declared in `RDFusion.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -8084,7 +8357,7 @@ Parameters:
   mat: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDFusion.lua:632
+Source: Rush/Utilities/RDFusion.lua:636
 
 ●any RD.FusionToGrave(any tp, any mat)
 Rush Duel helper declared in `RDFusion.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -8093,7 +8366,7 @@ Parameters:
   mat: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDFusion.lua:620
+Source: Rush/Utilities/RDFusion.lua:624
 
 ●any RD.GetAnnouncableFusionMaterialCodes(any card, any target)
 Rush Duel helper declared in `RDFusion.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -8102,7 +8375,7 @@ Parameters:
   target: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDFusion.lua:641
+Source: Rush/Utilities/RDFusion.lua:645
 
 ●any RD.GetAttachEffects(any card, any code)
 Rush Duel helper declared in `RDBase.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -8111,7 +8384,7 @@ Parameters:
   code: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDBase.lua:256
+Source: Rush/Utilities/RDBase.lua:291
 
 ●any RD.GetBaseAttackOnDestroy(any c)
 Rush Duel helper declared in `RDFunction.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -8129,6 +8402,14 @@ Returns:
   any - Return contract has not been reviewed; inspect the source below.
 Source: Rush/Utilities/RDFunction.lua:178
 
+●any RD.GetBaseDefenseOnDestroy(any c)
+Rush Duel helper declared in `RDFunction.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
+Parameters:
+  c: any
+Returns:
+  any - Return contract has not been reviewed; inspect the source below.
+Source: Rush/Utilities/RDFunction.lua:199
+
 ●any RD.GetDeckBottomGroup(any player, any count)
 Rush Duel helper declared in `RDFunction.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
 Parameters:
@@ -8145,7 +8426,7 @@ Parameters:
   code: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDBase.lua:268
+Source: Rush/Utilities/RDBase.lua:303
 
 ●any RD.GetFusionSummonData(any e, any tp, any pos, any matfilter, any spfilter, any exfilter, any s_range, any o_range, any including_self, any self_leave, any except, any effect)
 Rush Duel helper declared in `RDFusion.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -8184,7 +8465,7 @@ Parameters:
   mat: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:146
+Source: Rush/Utilities/RDRitual.lua:147
 
 ●any RD.GetRitualMaterialGetter(any type)
 Rush Duel helper declared in `RDRitual.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -8192,13 +8473,14 @@ Parameters:
   type: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:82
+Source: Rush/Utilities/RDRitual.lua:83
 
-●any RD.GetRitualSummonData(any e, any tp, any type, any matfilter, any spfilter, any exfilter, any s_range, any o_range, any including_self, any self_leave, any except, any effect)
+●any RD.GetRitualSummonData(any e, any tp, any pos, any type, any matfilter, any spfilter, any exfilter, any s_range, any o_range, any including_self, any self_leave, any except, any effect)
 Rush Duel helper declared in `RDRitual.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
 Parameters:
   e: any
   tp: any
+  pos: any
   type: any
   matfilter: any
   spfilter: any
@@ -8211,7 +8493,7 @@ Parameters:
   effect: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:223
+Source: Rush/Utilities/RDRitual.lua:224
 
 ●any RD.GetRitualTypeValue(any c, any type)
 Rush Duel helper declared in `RDRitual.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -8220,7 +8502,7 @@ Parameters:
   type: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:70
+Source: Rush/Utilities/RDRitual.lua:71
 
 ●int RD.GetSZoneCount(int player, int max)
 Returns the available Spell & Trap Zone count capped by max.
@@ -8246,7 +8528,7 @@ Parameters:
   code: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDFunction.lua:251
+Source: Rush/Utilities/RDFunction.lua:261
 
 ●any RD.GroupAllCount(any group, any filter, any count, ... any)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -8257,7 +8539,7 @@ Parameters:
   ...: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:427
+Source: Rush/Utilities/RDCondition.lua:431
 
 ●any RD.GroupBor(any g, any func, ... any)
 Rush Duel helper declared in `RDFunction.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -8347,7 +8629,7 @@ Returns:
 Source: Rush/Utilities/RDFunction.lua:89
 
 ●void RD.Init()
-Initializes Rush rules, tracking flags and function overrides, and schedules the opening-turn setup. The pinned special.lua calls this through Auxiliary.PreloadUds; an MDPro3 integration may install its own bootstrap. This function is not guarded against repeated calls: do not call it from every card script.
+Initializes Rush rules, tracking flags and function overrides, and schedules the opening-turn setup. The pinned special.lua calls this through Auxiliary.PreloadUds; an MDPro4 integration may install its own bootstrap. This function is not guarded against repeated calls: do not call it from every card script.
 Source: Rush/Utilities/RDRule.lua:10
 
 ●any RD.InitFlag()
@@ -8441,7 +8723,7 @@ Parameters:
   target: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:184
+Source: Rush/Utilities/RDCondition.lua:188
 
 ●any RD.IsCanAttachAttackAll(any card, any value)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -8450,7 +8732,7 @@ Parameters:
   value: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:273
+Source: Rush/Utilities/RDCondition.lua:277
 
 ●any RD.IsCanAttachAttackNotChainTrap(any card)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -8458,7 +8740,7 @@ Parameters:
   card: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:341
+Source: Rush/Utilities/RDCondition.lua:345
 
 ●any RD.IsCanAttachBattleIndes(any card, any value)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -8467,7 +8749,7 @@ Parameters:
   value: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:306
+Source: Rush/Utilities/RDCondition.lua:310
 
 ●any RD.IsCanAttachCannotToDeckEffect(any card, any value)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -8476,7 +8758,7 @@ Parameters:
   value: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:331
+Source: Rush/Utilities/RDCondition.lua:335
 
 ●any RD.IsCanAttachCannotToHandEffect(any card, any value)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -8485,7 +8767,7 @@ Parameters:
   value: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:321
+Source: Rush/Utilities/RDCondition.lua:325
 
 ●any RD.IsCanAttachCannotTrigger(any card)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -8493,7 +8775,7 @@ Parameters:
   card: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:350
+Source: Rush/Utilities/RDCondition.lua:354
 
 ●any RD.IsCanAttachDirectAttack(any card)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -8501,7 +8783,7 @@ Parameters:
   card: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:239
+Source: Rush/Utilities/RDCondition.lua:243
 
 ●any RD.IsCanAttachDisableContinuous(any card)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -8509,7 +8791,7 @@ Parameters:
   card: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:346
+Source: Rush/Utilities/RDCondition.lua:350
 
 ●any RD.IsCanAttachDoubleTribute(any card, any value)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -8518,7 +8800,7 @@ Parameters:
   value: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:277
+Source: Rush/Utilities/RDCondition.lua:281
 
 ●any RD.IsCanAttachEffectIndes(any card, any player, any value)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -8528,7 +8810,7 @@ Parameters:
   value: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:316
+Source: Rush/Utilities/RDCondition.lua:320
 
 ●any RD.IsCanAttachExtraAttack(any card, any value)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -8537,7 +8819,7 @@ Parameters:
   value: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:247
+Source: Rush/Utilities/RDCondition.lua:251
 
 ●any RD.IsCanAttachExtraAttackMonster(any card, any value)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -8546,7 +8828,7 @@ Parameters:
   value: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:260
+Source: Rush/Utilities/RDCondition.lua:264
 
 ●any RD.IsCanAttachOpponentTribute(any card, any player, any flag)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -8556,7 +8838,7 @@ Parameters:
   flag: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:299
+Source: Rush/Utilities/RDCondition.lua:303
 
 ●any RD.IsCanAttachPierce(any card)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -8564,7 +8846,7 @@ Parameters:
   card: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:243
+Source: Rush/Utilities/RDCondition.lua:247
 
 ●any RD.IsCanAttachTripleTribute(any card, any value)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -8573,7 +8855,7 @@ Parameters:
   value: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:288
+Source: Rush/Utilities/RDCondition.lua:292
 
 ●any RD.IsCanAttack(any card)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -8581,7 +8863,7 @@ Parameters:
   card: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:231
+Source: Rush/Utilities/RDCondition.lua:235
 
 ●any RD.IsCanBeDoubleFusionMaterial(any card, any code)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -8599,7 +8881,7 @@ Parameters:
   rc: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:111
+Source: Rush/Utilities/RDRitual.lua:112
 
 ●bool RD.IsCanBeSpecialSummoned(Card card, Effect effect, int player, int position)
 Calls card:IsCanBeSpecialSummoned(effect,0,player,false,false,position). This is a legality predicate for an ordinary effect Special Summon to that player, with neither summoning conditions nor revive limits bypassed.
@@ -8620,7 +8902,7 @@ Parameters:
   code: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:162
+Source: Rush/Utilities/RDCondition.lua:166
 
 ●any RD.IsCanBeUnionFusionMaterial2(any card, any code1, any code2)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -8630,7 +8912,7 @@ Parameters:
   code2: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:173
+Source: Rush/Utilities/RDCondition.lua:177
 
 ●any RD.IsCanChangeAttackTarget(any card)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -8638,7 +8920,7 @@ Parameters:
   card: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:394
+Source: Rush/Utilities/RDCondition.lua:398
 
 ●any RD.IsCanChangeCode(any card, any code)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -8675,7 +8957,7 @@ Parameters:
   race: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:355
+Source: Rush/Utilities/RDCondition.lua:359
 
 ●any RD.IsCanDoubleTribute(any card, any target)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -8684,7 +8966,7 @@ Parameters:
   target: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:380
+Source: Rush/Utilities/RDCondition.lua:384
 
 ●bool RD.IsCanFusionSummon(any e, any tp, any pos, any matfilter, any spfilter, any exfilter, any s_range, any o_range, any mat_check, any including_self, any self_leave, any except)
 Checks whether a Fusion candidate and legal material selection exist, including the material-group and zone restriction. This predicate does not open the monster/material selection prompts.
@@ -8706,12 +8988,13 @@ Returns:
   bool - Whether at least one supported summon route exists.
 Source: Rush/Utilities/RDFusion.lua:528
 
-●bool RD.IsCanRitualSummon(any e, any tp, any type, any matfilter, any spfilter, any exfilter, any s_range, any o_range, any mat_check, any including_self, any self_leave, any except)
+●bool RD.IsCanRitualSummon(any e, any tp, any pos, any type, any matfilter, any spfilter, any exfilter, any s_range, any o_range, any mat_check, any including_self, any self_leave, any except)
 Checks whether a Ritual candidate and legal material selection exist, including the material-group and zone restriction. This predicate does not open the monster/material selection prompts.
 Advanced helper used by CreateRitualEffect: pass explicit location masks and the remaining builder arguments. The factory normalizes optional inputs for ordinary card scripts; calling this lower-level function with omitted location arguments is not equivalent.
 Parameters:
   e: any
   tp: any
+  pos: any
   type: any
   matfilter: any
   spfilter: any
@@ -8724,7 +9007,7 @@ Parameters:
   except: any
 Returns:
   bool - Whether at least one supported summon route exists.
-Source: Rush/Utilities/RDRitual.lua:339
+Source: Rush/Utilities/RDRitual.lua:340
 
 ●any RD.IsDefense(any card, any def)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -8776,7 +9059,7 @@ Parameters:
   code: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:235
+Source: Rush/Utilities/RDCondition.lua:239
 
 ●any RD.IsHasContinuousEffect(any card)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -8860,7 +9143,7 @@ Parameters:
   expect: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:422
+Source: Rush/Utilities/RDCondition.lua:426
 
 ●any RD.IsPlayerCanActivateTrap(any player)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -8868,7 +9151,7 @@ Parameters:
   player: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:413
+Source: Rush/Utilities/RDCondition.lua:417
 
 ●any RD.IsPlayerCanActivateTrapBattle(any player)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -8876,7 +9159,7 @@ Parameters:
   player: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:417
+Source: Rush/Utilities/RDCondition.lua:421
 
 ●any RD.IsPlayerCanUseRaceAttack(any player, any race)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -8885,7 +9168,7 @@ Parameters:
   race: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:400
+Source: Rush/Utilities/RDCondition.lua:404
 
 ●any RD.IsPlayerDrawInThisTurn(any player)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -8919,7 +9202,7 @@ Parameters:
   atk: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:222
+Source: Rush/Utilities/RDCondition.lua:226
 
 ●any RD.IsPreviousAttackAbove(any card, any atk)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -8928,7 +9211,7 @@ Parameters:
   atk: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:226
+Source: Rush/Utilities/RDCondition.lua:230
 
 ●any RD.IsPreviousAttribute(any card, any attr)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -8937,7 +9220,7 @@ Parameters:
   attr: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:202
+Source: Rush/Utilities/RDCondition.lua:206
 
 ●any RD.IsPreviousCode(any card, any code)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -8946,7 +9229,7 @@ Parameters:
   code: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:194
+Source: Rush/Utilities/RDCondition.lua:198
 
 ●any RD.IsPreviousControler(any card, any player)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -8955,7 +9238,7 @@ Parameters:
   player: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:190
+Source: Rush/Utilities/RDCondition.lua:194
 
 ●any RD.IsPreviousLevel(any card, any level)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -8964,7 +9247,7 @@ Parameters:
   level: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:210
+Source: Rush/Utilities/RDCondition.lua:214
 
 ●any RD.IsPreviousLevelAbove(any card, any level)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -8973,7 +9256,7 @@ Parameters:
   level: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:214
+Source: Rush/Utilities/RDCondition.lua:218
 
 ●any RD.IsPreviousLevelBelow(any card, any level)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -8982,7 +9265,7 @@ Parameters:
   level: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:218
+Source: Rush/Utilities/RDCondition.lua:222
 
 ●bool RD.IsPreviousMaximumMode(Card card)
 Checks the Maximum type bit, Maximum Summon type and previous on-field overlay count. Use when an effect needs to know that components were attached before the card left the field.
@@ -8999,7 +9282,7 @@ Parameters:
   race: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:206
+Source: Rush/Utilities/RDCondition.lua:210
 
 ●any RD.IsPreviousType(any card, any type)
 Rush Duel helper declared in `RDCondition.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -9008,7 +9291,7 @@ Parameters:
   type: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDCondition.lua:198
+Source: Rush/Utilities/RDCondition.lua:202
 
 ●any RD.IsSameCode(any card1, any card2)
 Rush Duel helper declared in `RDLegend.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -9084,7 +9367,7 @@ Parameters:
   e: Effect - Effect whose handler is checked.
 Returns:
   bool|nil - Truthy when the Maximum marker and components are present.
-Source: Rush/Utilities/RDMaximum.lua:133
+Source: Rush/Utilities/RDMaximum.lua:183
 
 ●any RD.MaximumMonster(any e, any c)
 Rush Duel helper declared in `RDMaximum.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -9104,13 +9387,58 @@ Returns:
   any - Return contract has not been reviewed; inspect the source below.
 Source: Rush/Utilities/RDMaximum.lua:32
 
+●any RD.MaximumRedirectCheck(any e, any tp, any eg, any ep, any ev, any re, any r, any rp)
+Rush Duel helper declared in `RDMaximum.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
+Parameters:
+  e: any
+  tp: any
+  eg: any
+  ep: any
+  ev: any
+  re: any
+  r: any
+  rp: any
+Returns:
+  any - Return contract has not been reviewed; inspect the source below.
+Source: Rush/Utilities/RDMaximum.lua:139
+
+●any RD.MaximumRedirectCondition(any e, any tp, any eg, any ep, any ev, any re, any r, any rp)
+Rush Duel helper declared in `RDMaximum.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
+Parameters:
+  e: any
+  tp: any
+  eg: any
+  ep: any
+  ev: any
+  re: any
+  r: any
+  rp: any
+Returns:
+  any - Return contract has not been reviewed; inspect the source below.
+Source: Rush/Utilities/RDMaximum.lua:154
+
+●any RD.MaximumRedirectOperation(any e, any tp, any eg, any ep, any ev, any re, any r, any rp)
+Rush Duel helper declared in `RDMaximum.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
+Parameters:
+  e: any
+  tp: any
+  eg: any
+  ep: any
+  ev: any
+  re: any
+  r: any
+  rp: any
+Returns:
+  any - Return contract has not been reviewed; inspect the source below.
+Source: Rush/Utilities/RDMaximum.lua:157
+
 ●any RD.MaximumSummonCheck(any g)
 Rush Duel helper declared in `RDMaximum.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
 Parameters:
   g: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDMaximum.lua:72
+Source: Rush/Utilities/RDMaximum.lua:89
 
 ●any RD.MaximumSummonCondition(any left_code, any right_code)
 Rush Duel helper declared in `RDMaximum.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -9119,7 +9447,7 @@ Parameters:
   right_code: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDMaximum.lua:75
+Source: Rush/Utilities/RDMaximum.lua:92
 
 ●any RD.MaximumSummonFilter(any c, any e, any tp, any left_code, any right_code)
 Rush Duel helper declared in `RDMaximum.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -9131,7 +9459,7 @@ Parameters:
   right_code: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDMaximum.lua:69
+Source: Rush/Utilities/RDMaximum.lua:86
 
 ●any RD.MaximumSummonOperation(any left_code, any right_code)
 Rush Duel helper declared in `RDMaximum.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -9140,7 +9468,7 @@ Parameters:
   right_code: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDMaximum.lua:100
+Source: Rush/Utilities/RDMaximum.lua:117
 
 ●any RD.MaximumSummonTarget(any left_code, any right_code)
 Rush Duel helper declared in `RDMaximum.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -9149,7 +9477,7 @@ Parameters:
   right_code: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDMaximum.lua:86
+Source: Rush/Utilities/RDMaximum.lua:103
 
 ●any RD.MaximumSummonValue(any e, any c)
 Rush Duel helper declared in `RDMaximum.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -9158,7 +9486,7 @@ Parameters:
   c: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDMaximum.lua:118
+Source: Rush/Utilities/RDMaximum.lua:135
 
 ●any RD.MultiChooseEffectTarget(any target)
 Rush Duel helper declared in `RDBase.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -9166,7 +9494,7 @@ Parameters:
   target: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDBase.lua:230
+Source: Rush/Utilities/RDBase.lua:265
 
 ●function RD.NoCostCheck(function cost, int flag_effect)
 Wraps a cost callback with a Rush cost-waiver check. An applicable player effect with the specified code waives the cost when its value is 1 or its value callback returns true; otherwise the original cost callback receives all arguments.
@@ -9183,7 +9511,16 @@ Parameters:
   card: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDBase.lua:87
+Source: Rush/Utilities/RDBase.lua:88
+
+●any RD.OnlySpecialSummonByEffect(any card, any filter)
+Rush Duel helper declared in `RDBase.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
+Parameters:
+  card: any
+  filter: any
+Returns:
+  any - Return contract has not been reviewed; inspect the source below.
+Source: Rush/Utilities/RDBase.lua:103
 
 ●any RD.OverrideFunction()
 Rush Duel helper declared in `RDRule.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -9301,7 +9638,7 @@ Parameters:
   type: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:175
+Source: Rush/Utilities/RDRitual.lua:176
 
 ●any RD.RitualCheckAdditionalAttack(any c, any rc)
 Rush Duel helper declared in `RDRitual.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -9310,7 +9647,7 @@ Parameters:
   rc: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:101
+Source: Rush/Utilities/RDRitual.lua:102
 
 ●any RD.RitualCheckAdditionalLevel(any c, any rc)
 Rush Duel helper declared in `RDRitual.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -9319,7 +9656,7 @@ Parameters:
   rc: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:90
+Source: Rush/Utilities/RDRitual.lua:91
 
 ●any RD.RitualChecker(any mg, any rc, any tp, any type, any gc)
 Rush Duel helper declared in `RDRitual.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -9331,7 +9668,7 @@ Parameters:
   gc: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:193
+Source: Rush/Utilities/RDRitual.lua:194
 
 ●any RD.RitualCheckLocation(any e, any self_leave, any extra)
 Rush Duel helper declared in `RDRitual.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -9341,7 +9678,7 @@ Parameters:
   extra: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:320
+Source: Rush/Utilities/RDRitual.lua:321
 
 ●any RD.RitualMaterialFilter(any c, any type, any filter, any e)
 Rush Duel helper declared in `RDRitual.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -9352,9 +9689,9 @@ Parameters:
   e: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:128
+Source: Rush/Utilities/RDRitual.lua:129
 
-●any RD.RitualOperation(any card, any type, any matfilter, any spfilter, any exfilter, any s_range, any o_range, any mat_check, any mat_move, any including_self, any self_leave, any action, any limit)
+●any RD.RitualOperation(any card, any type, any matfilter, any spfilter, any exfilter, any s_range, any o_range, any mat_check, any mat_move, any including_self, any self_leave, any pos, any action, any limit)
 Rush Duel helper declared in `RDRitual.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
 Parameters:
   card: any
@@ -9368,18 +9705,20 @@ Parameters:
   mat_move: any
   including_self: any
   self_leave: any
+  pos: any
   action: any
   limit: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:368
+Source: Rush/Utilities/RDRitual.lua:369
 
-●any RD.RitualSpecialSummonFilter(any c, any e, any tp, any type, any mat, any f, any gc, any chkf, any filter)
+●any RD.RitualSpecialSummonFilter(any c, any e, any tp, any pos, any type, any mat, any f, any gc, any chkf, any filter)
 Rush Duel helper declared in `RDRitual.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
 Parameters:
   c: any
   e: any
   tp: any
+  pos: any
   type: any
   mat: any
   f: any
@@ -9388,11 +9727,10 @@ Parameters:
   filter: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:132
+Source: Rush/Utilities/RDRitual.lua:133
 
-●any RD.RitualSummon(any type, any matfilter, any spfilter, any exfilter, any s_range, any o_range, any mat_check, any mat_move, any e, any tp, any break_effect, any including_self, any self_leave)
-Known limitation in the pinned RDRitual.lua: this direct action wrapper reads card.ritual_mat_filter, but card is neither a parameter nor a local variable. Without an unrelated global card value it errors before selecting or summoning.
-No imported card script directly calls this wrapper. Use CreateRitualEffect and its generated operation for ordinary Ritual effects; do not create a global card variable to work around the missing reference. The vendored source is preserved for provenance.
+●Card|nil RD.RitualSummon(any type, any matfilter, any spfilter, any exfilter, any s_range, any o_range, any mat_check, any mat_move, any e, any tp, int pos, any break_effect, any including_self, any self_leave)
+Performs a Rush Ritual Summon during resolution when a legal material route exists. Pass the summon position after tp and supply the material movement callback.
 Parameters:
   type: any
   matfilter: any
@@ -9404,14 +9742,15 @@ Parameters:
   mat_move: any
   e: any
   tp: any
+  pos: int - Allowed summon positions.
   break_effect: any
   including_self: any
   self_leave: any
 Returns:
-  any - No reliable completion contract in the stock environment because of the unresolved card reference.
-Source: Rush/Utilities/RDRitual.lua:395
+  Card|nil - Chosen Ritual Monster, or nil when no route exists.
+Source: Rush/Utilities/RDRitual.lua:396
 
-●any RD.RitualTarget(any card, any type, any matfilter, any spfilter, any exfilter, any s_range, any o_range, any mat_check, any including_self, any self_leave, any action)
+●any RD.RitualTarget(any card, any type, any matfilter, any spfilter, any exfilter, any s_range, any o_range, any mat_check, any including_self, any self_leave, any pos, any action)
 Rush Duel helper declared in `RDRitual.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
 Parameters:
   card: any
@@ -9424,10 +9763,11 @@ Parameters:
   mat_check: any
   including_self: any
   self_leave: any
+  pos: any
   action: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:346
+Source: Rush/Utilities/RDRitual.lua:347
 
 ●any RD.RitualToDeck(any tp, any mat)
 Rush Duel helper declared in `RDRitual.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -9436,7 +9776,7 @@ Parameters:
   mat: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:445
+Source: Rush/Utilities/RDRitual.lua:481
 
 ●any RD.RitualToDeckBottom(any tp, any mat)
 Rush Duel helper declared in `RDRitual.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -9445,7 +9785,7 @@ Parameters:
   mat: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:453
+Source: Rush/Utilities/RDRitual.lua:489
 
 ●any RD.RitualToGrave(any tp, any mat)
 Rush Duel helper declared in `RDRitual.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -9454,7 +9794,7 @@ Parameters:
   mat: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:441
+Source: Rush/Utilities/RDRitual.lua:477
 
 ●any RD.RitualTypeFilter(any c, any type)
 Rush Duel helper declared in `RDRitual.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -9463,7 +9803,7 @@ Parameters:
   type: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:58
+Source: Rush/Utilities/RDRitual.lua:59
 
 ●Group|nil RD.Select(int hint, int player, Group group, function|nil check, bool cancelable, int min, int max, ... any)
 Displays the supplied selection hint, then selects cards from group. Without check it uses Select or CancelableSelect; with check it uses SelectSubGroup. Always guard a cancelable result before dereferencing it.
@@ -9623,7 +9963,7 @@ Parameters:
   gc: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDRitual.lua:165
+Source: Rush/Utilities/RDRitual.lua:166
 
 ●any RD.SendDeckBottomToGraveAndExists(any player, any card_count, any filter, any count, any expect)
 Rush Duel helper declared in `RDAction.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
@@ -9830,7 +10170,7 @@ Parameters:
   hint: any
 Returns:
   any - Return contract has not been reviewed; inspect the source below.
-Source: Rush/Utilities/RDBase.lua:102
+Source: Rush/Utilities/RDBase.lua:115
 
 ●any RD.SetFusionEffectParameter(any e)
 Rush Duel helper declared in `RDFusion.lua`. Its argument names are extracted from the pinned source; parameter and return types have not yet been reviewed.
