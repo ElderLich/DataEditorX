@@ -30,6 +30,16 @@ The Custom Project tab can install, uninstall, restart MDPro4, open the current 
 
 The integrated Project Manager was co-created with BullyWiiPlaza, bringing the custom-card manager workflow directly into DataEditorX.
 
+### Install your first custom card
+
+1. Create a separate project folder with an `Expansions` subfolder. In **Workspace → DataEditor**, use **File → New** to create a database such as `Expansions/practice-set.cdb`. Give the card an unused passcode, enter its fields, and choose **Add Card**. Use **Modify** for subsequent row edits.
+2. With the row selected, choose **Open Lua**, confirm creation, and save the script. For a standard CDB, the editor resolves the script relative to the database. For example, passcode `99001234` uses `Expansions/script/c99001234.lua`.
+3. In **Workspace → Project Manager → Custom Project**, point **Custom Project Directory** at the project folder and **MDPro4 Directory** at the game folder containing the executable. Click **Install** and check the log for both filenames. After installation, **Active Sync** can copy later edits while the watcher is running.
+
+The Sacred Book walkthrough gives you the complete Lua script, database fields, and three expected outcomes to check in a local duel. [Install and test your first custom card](https://elderlich.github.io/MDPro4_Sacred_Book/guides/test-a-custom-card)
+
+To share the project, choose **Package as .ypk** on the same tab. The package puts the CDB at its root and card scripts under `script/`. For the example above, the archive entries are `practice-set.cdb` and `script/c99001234.lua`. **Install** writes these files into the game's expansion folders for local testing.
+
 ## Archetypes and Counters
 Use `Add Archetype` or `Add Counter` from the DataEditor menu bar.
 
