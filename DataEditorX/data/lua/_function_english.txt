@@ -2473,14 +2473,14 @@ Returns:
 Source: D:\Programs\GitHub\ygopro-core\libcard.cpp:3543
 
 ●int|nil Card.RegisterEffect(Card c, Effect e, [bool forced])
-Registers effect e to card c and returns the generated effect field ID.
-Registration also makes c the effect handler. If the card is unaffected by the current reason effect, registration can fail unless forced is true.
+Registers e on c and makes c its handler. On success the return value is the effect's field ID.
+An effect that already has a handler returns -1. A registration rejected by the card can return 0. If c is unaffected by the current reason effect and forced is false, the call returns no value.
 Parameters:
   c: Card
   e: Effect
   forced: bool optional
 Returns:
-  int|nil
+  int|nil - Field ID on success. A boolean test also accepts 0 and -1 in Lua.
 Source: D:\Programs\GitHub\ygopro-core\libcard.cpp:3606
 
 ●Effect Card.RegisterFlagEffect(Card c, int code, int reset_flag, int property, int reset_count, [int label], [int desc])
@@ -3570,7 +3570,7 @@ Returns:
 Source: D:\Programs\GitHub\ygopro-core\libduel.cpp:4946
 
 ●int,int Duel.GetLocationCount(int player, int location, [int use_player], [int reason], [int zone])
-Returns how many zones of location are available on player's field and the corresponding usable zone mask.
+Counts the usable Main Monster Zones or ordinary Spell & Trap Zones on player's field. In the second return value, a set bit marks a blocked position.
 location is normally LOCATION_MZONE or LOCATION_SZONE. use_player, reason, and zone are used by effects that restrict where cards can be placed, such as Kaiser Colosseum-style restrictions.
 The count can be negative, so scripts that free a zone as a cost sometimes check ft > -1 instead of ft > 0.
 Parameters:
@@ -3581,21 +3581,21 @@ Parameters:
   zone: int optional - Zone mask to restrict the count. Defaults to 0xff.
 Returns:
   int - Available zone count. The core comment notes this can be negative.
-  int - Usable zone mask.
+  int - Blocked positions. For the five ordinary slots, (~blocked) & 0x1f selects the open positions.
 Source: D:\Programs\GitHub\ygopro-core\libduel.cpp:4939
 
 ●int,int Duel.GetLocationCountFromEx(int player, [int reason_player], [Group|Card|nil targets], [Card|int|nil sc], [int zone])
-Returns the usable Monster Zone count for Special Summoning from the Extra Deck, followed by the usable zone mask.
+Returns the usable Monster Zone count for a Special Summon from the Extra Deck, followed by a mask whose set bits mark blocked destinations.
 reason_player defaults to the current reason player. targets are treated as leaving the field before the count is checked.
 Parameters:
   player: int
   reason_player: int optional
   targets: Group|Card|nil optional
-  sc: Card|int|nil optional
+  sc: Card|int|nil optional - Extra Deck monster being summoned, or its type mask. A numeric type containing TYPE_PENDULUM represents a face-up Pendulum Monster.
   zone: int optional
 Returns:
   int - Number of usable Monster Zones.
-  int - Usable zone mask.
+  int - Blocked Monster Zone positions. Bits 0 through 6 correspond to the destination player's sequences.
 Source: D:\Programs\GitHub\ygopro-core\libduel.cpp:4942
 
 ●int Duel.GetLP(int player)
@@ -3644,7 +3644,7 @@ Returns:
 Source: D:\Programs\GitHub\ygopro-core\libduel.cpp:4991
 
 ●int,int Duel.GetMZoneCount(int player, [Card|Group|nil targets], [int use_player], [int reason], [int zone])
-Returns the number of usable Monster Zones for player after targets leave, plus the usable zone mask.
+Counts usable Main Monster Zones as if targets had left. The second return value sets a bit for each blocked position.
 use_player, reason, and zone are used by effects that restrict where monsters can be placed.
 Parameters:
   player: int - Player whose Monster Zones are checked.
@@ -3654,7 +3654,7 @@ Parameters:
   zone: int optional - Monster Zone mask to restrict the count. Defaults to 0xff.
 Returns:
   int - Usable Monster Zone count after targets are ignored.
-  int - Usable Monster Zone mask.
+  int - Blocked Monster Zone positions after accounting for targets. Bits 5 and 6 are always set for this Main Monster Zone query.
 Source: D:\Programs\GitHub\ygopro-core\libduel.cpp:4940
 
 ●Group Duel.GetOperatedGroup()
@@ -3763,7 +3763,7 @@ Returns:
 Source: D:\Programs\GitHub\ygopro-core\libduel.cpp:4996
 
 ●int,int Duel.GetSZoneCount(int player, [Card|Group|nil targets], [int use_player], [int reason], [int zone])
-Returns the number of available Spell & Trap Zones for player after targets leave, optionally restricted by zone. The Field Zone is not included.
+Counts the five ordinary Spell & Trap Zones available to player as if targets had left. The second return value sets a bit for each blocked position.
 The additional use_player and reason parameters are used by effects that restrict zones, such as Kaiser Colosseum.
 Parameters:
   player: int - Player whose Spell & Trap Zones are checked.
@@ -3773,7 +3773,7 @@ Parameters:
   zone: int optional - Spell & Trap Zone mask to restrict the count. Defaults to 0xff.
 Returns:
   int - Usable Spell & Trap Zone count after targets are ignored.
-  int - Usable Spell & Trap Zone mask.
+  int - Blocked Spell & Trap Zone positions, using bits 0 through 4.
 Source: D:\Programs\GitHub\ygopro-core\libduel.cpp:4941
 
 ●int Duel.GetTargetCount(function|nil filter, int player, int location1, int location2, Card|Group|nil exception, [... any])
@@ -4003,7 +4003,8 @@ Returns:
 Source: D:\Programs\GitHub\ygopro-core\libduel.cpp:4955
 
 ●Effect|nil,... Duel.IsPlayerAffectedByEffect(int player, int code)
-Returns an effect affecting player with code, or nil if no matching effect exists. Some effects may return additional values.
+Returns each Effect with this code currently applying to player that passes its count-limit check, as separate Lua return values. Returns nil if none qualify.
+A single assignment receives the first matching Effect. Use {Duel.IsPlayerAffectedByEffect(player,code)} to collect every match and iterate with ipairs.
 Parameters:
   player: int
   code: int
@@ -5055,7 +5056,7 @@ Returns:
 Source: D:\Programs\GitHub\ygopro-core\libeffect.cpp:663
 
 ●Effect Effect.Clone(Effect e)
-Creates and returns a new Effect object copied from e.
+Copies e's owner, settings and callbacks into a separate Effect with no handler. Set any values that differ, then register the clone. The original keeps its own configuration.
 Parameters:
   e: Effect
 Returns:
@@ -5063,7 +5064,7 @@ Returns:
 Source: D:\Programs\GitHub\ygopro-core\libeffect.cpp:612
 
 ●Effect Effect.CreateEffect(Card c)
-Creates a new empty Effect object owned by card c.
+Creates an unregistered Effect owned by c. Configure its type, code and callbacks, then use Card.RegisterEffect or Duel.RegisterEffect to register it.
 Parameters:
   c: Card
 Returns:
@@ -5142,12 +5143,12 @@ Returns:
   int - Internal effect ID stored in e.
 Source: D:\Programs\GitHub\ygopro-core\libeffect.cpp:614
 
-●Card Effect.GetHandler(Effect e)
-Returns the card currently handling e, usually the card that registered it with Card.RegisterEffect.
+●Card|nil Effect.GetHandler(Effect e)
+Returns the card currently handling e. For an ordinary single-card effect, this is the card it was registered on. A newly created ordinary effect has no handler until registration.
 Parameters:
   e: Effect
 Returns:
-  Card
+  Card|nil - Current handler, or nil for an ordinary effect with no handler.
 Source: D:\Programs\GitHub\ygopro-core\libeffect.cpp:643
 
 ●int Effect.GetHandlerPlayer(Effect e)
@@ -5998,7 +5999,7 @@ Source: Define/def.lua:83
 
 ========== Group ==========
 ●void Group.ForEach(Group g, function f, ... any)
-Utility stub for calling f once for each card in g with any extra arguments.
+Editor declaration only in this Standard snapshot. For a runtime loop over a Group, use for tc in aux.Next(g) do ... end.
 Parameters:
   g: Group
   f: function
@@ -6407,6 +6408,15 @@ Parameters:
   e: Effect
   c: Card
 Source: Utilities/utility.lua:1998
+
+●bool Auxiliary.disfilter1(Card c)
+Alias for Auxiliary.NegateAnyFilter.
+Filter for effects that negate a face-up card. Trap Monsters only need to be face-up, Spell/Trap Cards must be face-up and not already disabled, and monsters use Auxiliary.NegateMonsterFilter.
+Parameters:
+  c: Card
+Returns:
+  bool - true if c is a valid card to have its effects negated.
+Source: Utilities/utility.lua:765
 
 ●void Auxiliary.dlkcheck(Group g)
 Returns true if every card in g has a different Link Rating.
@@ -9908,6 +9918,15 @@ Parameters:
 Returns:
   function - Target function for a basic Synchro Summon procedure.
 Source: Utilities/procedure.lua:91
+
+●function Auxiliary.tdcfop(Card c)
+Alias for Auxiliary.ContactFusionSendToDeck.
+Returns a Contact Fusion material operation that reveals face-down materials when needed, hints Graveyard/banished materials, and shuffles all materials into the Deck as cost.
+Parameters:
+  c: Card
+Returns:
+  function - Material operation that shuffles materials into the Deck.
+Source: Utilities/procedure.lua:1742
 
 ●function Auxiliary.TuneMagicianCheckAdditionalX(int ecode)
 Deprecated factory that returns a group check rejecting groups with an invalid EFFECT_TUNE_MAGICIAN_* pair for ecode.

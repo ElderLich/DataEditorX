@@ -2484,13 +2484,14 @@ Returns:
 Source: D:\Programs\GitHub\ygopro-core\libcard.cpp:3543
 
 ●int|nil Card.RegisterEffect(Card c, Effect e, [bool forced])
-把效果e注册给c，成功时返回效果的场上编号，并设置e的Handler为c。
+把效果e登记给c并将c设为其Handler。成功时返回效果的场上编号。
+e已有Handler时返回-1。卡片拒绝登记时可能返回0。若c不受当前原因效果影响且forced为假，则不返回任何值。
 Parameters:
   c: Card
   e: Effect
   forced: bool optional
 Returns:
-  int|nil
+  int|nil - 成功时为场上编号。Lua的布尔判断也会把0和-1视为真。
 Source: D:\Programs\GitHub\ygopro-core\libcard.cpp:3606
 
 ●Effect Card.RegisterFlagEffect(Card c, int code, int reset_flag, int property, int reset_count, [int label], [int desc])
@@ -3576,7 +3577,7 @@ Returns:
 Source: D:\Programs\GitHub\ygopro-core\libduel.cpp:4946
 
 ●int,int Duel.GetLocationCount(int player, int location, [int use_player], [int reason], [int zone])
-返回player场上location中可用区域数量以及对应的可用区域掩码。
+统计player场上可用的主怪兽区域或通常的魔法与陷阱区域。第二个返回值中置1的位表示不能使用的区域。
 location通常为LOCATION_MZONE或LOCATION_SZONE。use_player、reason和zone用于会限制放置区域的效果，例如类似凯撒斗技场的限制。
 数量可能为负数；因此会把区域作为Cost腾出的脚本有时检查ft > -1，而不是ft > 0。
 Parameters:
@@ -3587,21 +3588,21 @@ Parameters:
   zone: int optional - 限制统计范围的区域掩码。省略时为0xff。
 Returns:
   int - 可用区域数量。核心注释说明该值可能为负数。
-  int - 可用区域掩码。
+  int - 不可用位置的掩码。对于五个通常区域，(~blocked) & 0x1f 取出空位。
 Source: D:\Programs\GitHub\ygopro-core\libduel.cpp:4939
 
 ●int,int Duel.GetLocationCountFromEx(int player, [int reason_player], [Group|Card|nil targets], [Card|int|nil sc], [int zone])
-返回从额外卡组特殊召唤时可用的怪兽区域数量，并额外返回可用区域掩码。
+返回从额外卡组特殊召唤时可用的怪兽区域数量。第二个返回值中置1的位表示不能使用的区域。
 reason_player省略时使用当前原因玩家。targets会在检查数量前视为将离场。
 Parameters:
   player: int
   reason_player: int optional
   targets: Group|Card|nil optional
-  sc: Card|int|nil optional
+  sc: Card|int|nil optional - 要特殊召唤的额外卡组怪兽或其种类掩码。数值含有TYPE_PENDULUM时按表侧灵摆怪兽处理。
   zone: int optional
 Returns:
   int - Number of usable Monster Zones.
-  int - Usable zone mask.
+  int - 不可用的怪兽区域位置。第0至6位对应目标玩家的区域序号。
 Source: D:\Programs\GitHub\ygopro-core\libduel.cpp:4942
 
 ●int Duel.GetLP(int player)
@@ -3651,7 +3652,7 @@ Returns:
 Source: D:\Programs\GitHub\ygopro-core\libduel.cpp:4991
 
 ●int,int Duel.GetMZoneCount(int player, [Card|Group|nil targets], [int use_player], [int reason], [int zone])
-返回targets离场后player可用的怪兽区域数量，并额外返回可用区域掩码。
+把targets视为已离场，统计player可用的主怪兽区域数量。第二个返回值中置1的位表示不能使用的区域。
 use_player、reason和zone用于会限制怪兽可放置区域的效果。
 Parameters:
   player: int - 要检查其怪兽区域的玩家。
@@ -3661,7 +3662,7 @@ Parameters:
   zone: int optional - 限制统计范围的怪兽区域掩码。省略时为0xff。
 Returns:
   int - 忽略targets后的可用怪兽区域数量。
-  int - 可用怪兽区域掩码。
+  int - 忽略targets后不可用的怪兽区域位置。此查询只统计主怪兽区域，因此第5位和第6位恒为1。
 Source: D:\Programs\GitHub\ygopro-core\libduel.cpp:4940
 
 ●Group Duel.GetOperatedGroup()
@@ -3770,7 +3771,7 @@ Returns:
 Source: D:\Programs\GitHub\ygopro-core\libduel.cpp:4996
 
 ●int,int Duel.GetSZoneCount(int player, [Card|Group|nil targets], [int use_player], [int reason], [int zone])
-返回targets离场后player可用的魔法与陷阱区域数量，并可用zone限制统计范围；不包含场地区域。
+把targets视为已离场，在五个通常的魔法与陷阱区域内统计空位。第二个返回值中置1的位表示不能使用的区域。
 额外的use_player和reason参数用于会限制区域的效果，例如凯撒斗技场。
 Parameters:
   player: int - 要检查其魔法与陷阱区域的玩家。
@@ -3780,7 +3781,7 @@ Parameters:
   zone: int optional - 限制统计范围的魔法与陷阱区域掩码。省略时为0xff。
 Returns:
   int - 忽略targets后的可用魔法与陷阱区域数量。
-  int - 可用魔法与陷阱区域掩码。
+  int - 不可用的魔法与陷阱区域位置，使用第0至4位。
 Source: D:\Programs\GitHub\ygopro-core\libduel.cpp:4941
 
 ●int Duel.GetTargetCount(function|nil filter, int player, int location1, int location2, Card|Group|nil exception, [... any])
@@ -4006,7 +4007,8 @@ Returns:
 Source: D:\Programs\GitHub\ygopro-core\libduel.cpp:4955
 
 ●Effect|nil,... Duel.IsPlayerAffectedByEffect(int player, int code)
-检查player是否受到种类为code的效果影响，如果有就返回该效果，没有则返回nil
+以多个Lua返回值分别返回当前对player适用、效果代码为code且通过次数限制检查的每个Effect。没有符合条件的效果时返回nil。
+单个变量只接收第一个效果。用{Duel.IsPlayerAffectedByEffect(player,code)}收集全部效果并用ipairs遍历。
 Parameters:
   player: int
   code: int
@@ -5054,7 +5056,7 @@ Returns:
 Source: D:\Programs\GitHub\ygopro-core\libeffect.cpp:663
 
 ●Effect Effect.Clone(Effect e)
-新建一个效果e的副本
+复制e的Owner、设定和回调，得到尚未设置Handler的独立Effect。更改需要区分的值后再登记副本，原效果保留原来的设定。
 Parameters:
   e: Effect
 Returns:
@@ -5062,7 +5064,7 @@ Returns:
 Source: D:\Programs\GitHub\ygopro-core\libeffect.cpp:612
 
 ●Effect Effect.CreateEffect(Card c)
-新建一个空效果，并把效果的Owner设为c。
+创建尚未登记且由卡片c持有的Effect。设置种类、代码和回调后，使用Card.RegisterEffect或Duel.RegisterEffect登记。
 Parameters:
   c: Card
 Returns:
@@ -5142,12 +5144,12 @@ Returns:
   int - Internal effect ID stored in e.
 Source: D:\Programs\GitHub\ygopro-core\libeffect.cpp:614
 
-●Card Effect.GetHandler(Effect e)
-返回效果e当前在哪张卡上生效。
+●Card|nil Effect.GetHandler(Effect e)
+返回当前承载e的卡。对于通常的单体效果，该卡是登记效果的卡。新建的通常效果在登记前没有Handler。
 Parameters:
   e: Effect
 Returns:
-  Card
+  Card|nil - 当前承载效果的卡；通常效果没有Handler时为nil。
 Source: D:\Programs\GitHub\ygopro-core\libeffect.cpp:643
 
 ●int Effect.GetHandlerPlayer(Effect e)
@@ -5988,7 +5990,7 @@ Source: Define/def.lua:83
 
 ========== Group ==========
 ●void Group.ForEach(Group g, function f, ... any)
-工具存根：对g中的每张卡以任意额外参数调用一次f。
+本标准版快照中只有编辑器声明。实际遍历Group时请使用for tc in aux.Next(g) do ... end。
 Parameters:
   g: Group
   f: function
@@ -6396,6 +6398,15 @@ Parameters:
   e: Effect
   c: Card
 Source: Utilities/utility.lua:1998
+
+●bool Auxiliary.disfilter1(Card c)
+Auxiliary.NegateAnyFilter的别名。
+用于无效表侧卡效果的筛选。陷阱怪兽只需表侧表示，魔法/陷阱卡需表侧表示且尚未被无效，怪兽则使用Auxiliary.NegateMonsterFilter。
+Parameters:
+  c: Card
+Returns:
+  bool - true if c is a valid card to have its effects negated.
+Source: Utilities/utility.lua:765
 
 ●void Auxiliary.dlkcheck(Group g)
 判断g中的每张卡是否具有不同连接数值。
@@ -9892,6 +9903,15 @@ Parameters:
 Returns:
   function - Target function for a basic Synchro Summon procedure.
 Source: Utilities/procedure.lua:91
+
+●function Auxiliary.tdcfop(Card c)
+Auxiliary.ContactFusionSendToDeck的别名。
+返回接触融合素材操作函数；必要时公开里侧素材，提示墓地/除外素材，并把全部素材作为费用洗回卡组。
+Parameters:
+  c: Card
+Returns:
+  function - Material operation that shuffles materials into the Deck.
+Source: Utilities/procedure.lua:1742
 
 ●function Auxiliary.TuneMagicianCheckAdditionalX(int ecode)
 已废弃的工厂函数；返回组检查函数，用于排除含有对ecode无效的EFFECT_TUNE_MAGICIAN_*组合的素材组。
