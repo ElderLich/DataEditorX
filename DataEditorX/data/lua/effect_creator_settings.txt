@@ -188,6 +188,7 @@ EFFECT_FUSION_SUBSTITUTE				The target card can substitute for 1 specifically na
 EFFECT_CANNOT_BE_FUSION_MATERIAL		The target card cannot be used as Fusion Material
 EFFECT_CANNOT_BE_SYNCHRO_MATERIAL		The target card cannot be used as Synchro Material
 EFFECT_SYNCHRO_MATERIAL_CUSTOM			When the target card is used as Synchro Material, specified monsters that normally would not be legal can also be used
+EFFECT_SYNCHRO_MATERIAL_REQUIRE			The affected player's SynMix material group must include a monster matching the effect's value filter. Use aux.RegisterSynchroMaterialRequire to install the restriction and its fallback for other Synchro procedures.
 EFFECT_CANNOT_BE_XYZ_MATERIAL			The target card cannot be used as Xyz Material
 EFFECT_CANNOT_BE_LINK_MATERIAL			The target card cannot be used as Link Material
 EFFECT_SYNCHRO_LEVEL					The target card can be treated as another Level when used as Synchro Material
@@ -214,6 +215,7 @@ EFFECT_MAX_MZONE						The target player can control at most 3 monsters
 EFFECT_MAX_SZONE						The target player can control at most 3 Spell/Trap cards
 EFFECT_KAISER_COLOSSEUM				Applies Kaiser Colosseum-style monster count restrictions
 EFFECT_MUST_USE_MZONE					The target player must use specified Monster Zones. Often used in reverse for linked Extra Monster Zone restrictions.
+EFFECT_OPPO_SELECT_SPSUMMON_ZONE		The affected player's opponent chooses the destination from the legal Monster Zones for a Special Summon. An optional target callback limits which Summons qualify.
 EFFECT_HAND_LIMIT						Changes the target player's hand size limit
 EFFECT_DRAW_COUNT						Changes the number of cards the target player draws for the normal Draw Phase draw
 EFFECT_SPIRIT_DONOT_RETURN				Spirit monsters controlled by the target player do not activate their End Phase return-to-hand effects
