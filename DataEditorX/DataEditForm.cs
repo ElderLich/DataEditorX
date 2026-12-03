@@ -89,12 +89,9 @@ namespace DataEditorX
             RegexOptions.Multiline);
 
         Image cover;
-        Label rushHelp;
-        Label rushHeading;
         Panel cardFields;
         Panel metadataColumn;
         bool arrangingMetadata;
-        bool showRushMetadata;
         bool restoringResizeSelection;
 
 
@@ -128,23 +125,6 @@ namespace DataEditorX
             ygopath = new YgoPath(Application.StartupPath);
             InitPath(datapath);
             InitializeComponent();
-            rushHelp = new Label
-            {
-                Name = "rushHelp",
-                Padding = new Padding(4),
-                Visible = false,
-                Text = "MDPro4 Rush IDs: 120000000–129999999.\r\n" +
-                       "Use Legend (0x8) and Maximum (0x8000) in Card Types.\r\n" +
-                       "Keep the RD/... pack line and MAXIMUM ATK line in the description."
-            };
-            rushHeading = new Label
-            {
-                Name = "lb_rushHelp", Text = "Rush Duel", Visible = false,
-                BackColor = lb_types.BackColor, Padding = new Padding(4, 0, 0, 0),
-                TextAlign = ContentAlignment.MiddleLeft
-            };
-            splitContainer.Panel2.Controls.Add(rushHelp);
-            splitContainer.Panel2.Controls.Add(rushHeading);
             InitializeMetadataLayout();
             lv_cardlist.SizeChanged += DataEditFormSizeChanged;
             DockStateChanged += (_, _) =>
@@ -153,7 +133,6 @@ namespace DataEditorX
                 if (DockState == DockState.Float && Pane?.FloatWindow is Form window)
                     window.MinimumSize = new Size(1007, 640);
             };
-            cb_cardrule.SelectedIndexChanged += (_, _) => UpdateFormatControls();
             var formatTips = new ToolTip(components ??= new System.ComponentModel.Container());
             formatTips.SetToolTip(cb_cardrule,
                 "Rush selects the MDPro4 Rush ID range. Existing OT values are preserved; new Rush cards use Custom (4), matching the Rush database.");
@@ -352,7 +331,6 @@ namespace DataEditorX
                 path = Path.GetDirectoryName(cdb);
             }
             ygopath.SetPath(path);
-            UpdateFormatControls();
         }
         //Initialize file paths
         void InitPath(string datapath)
@@ -394,24 +372,12 @@ namespace DataEditorX
                 InitComboBox(cb_setname2, setcodes, setnames);
                 InitComboBox(cb_setname3, setcodes, setnames);
                 InitComboBox(cb_setname4, setcodes, setnames);
-                UpdateFormatControls(forceLayout: true);
+                ArrangeMetadata();
             }
             catch (Exception ex)
             {
                 _ = MessageBox.Show(ex.ToString(), "启动错误");
             }
-        }
-
-        void UpdateFormatControls(bool forceLayout = false)
-        {
-            bool rush = GetSelect(cb_cardrule) == (long)Core.Info.CardRule.RUSH;
-            // Card values do not affect checkbox wrapping. Reflow only when the
-            // Rush help changes; initialization must also measure new controls.
-            if (!forceLayout && showRushMetadata == rush) return;
-            showRushMetadata = rush;
-            if (rushHelp != null) rushHelp.Visible = showRushMetadata;
-            if (rushHeading != null) rushHeading.Visible = showRushMetadata;
-            ArrangeMetadata();
         }
 
         // Keep the existing field controls and their event handlers, but give each
@@ -420,8 +386,8 @@ namespace DataEditorX
         {
             var metadata = new HashSet<Control>
             {
-                lb_types, pl_cardtype, lb_categorys, pl_category, rushHeading,
-                rushHelp, lb_tiptexts, lb_scripttext, lb_edittext_hint, tb_edittext
+                lb_types, pl_cardtype, lb_categorys, pl_category,
+                lb_tiptexts, lb_scripttext, lb_edittext_hint, tb_edittext
             };
             Control[] fields = splitContainer.Panel2.Controls.Cast<Control>()
                 .Where(control => !metadata.Contains(control)).ToArray();
@@ -506,11 +472,9 @@ namespace DataEditorX
                 }
                 int typesWanted = MeasureCheckRows(pl_cardtype, width);
                 int genresWanted = MeasureCheckRows(pl_category, width);
-                int optionalHeight = showRushMetadata ? rushHelp.GetPreferredSize(new Size(width, 0)).Height : 0;
                 // Three 20px headings, one 17px heading, 8 gaps and outer padding,
                 // plus at least 48px each for the string list and selected text.
-                int fixedHeight = 203 + (optionalHeight > 0 ? optionalHeight + 26 : 0);
-                int budget = Math.Max(40, height - fixedHeight);
+                int budget = Math.Max(40, height - 203);
                 int wanted = Math.Max(1, typesWanted + genresWanted);
                 int typesHeight = typesWanted;
                 int genresHeight = genresWanted;
@@ -544,11 +508,6 @@ namespace DataEditorX
                 Place(pl_cardtype, typesHeight);
                 Place(lb_categorys, 20);
                 Place(pl_category, genresHeight);
-                if (optionalHeight > 0)
-                {
-                    Place(rushHeading, 20);
-                    Place(rushHelp, optionalHeight);
-                }
                 Place(lb_tiptexts, 20);
                 Place(lb_scripttext, stringsHeight);
                 Place(lb_edittext_hint, 17);

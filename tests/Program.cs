@@ -112,21 +112,18 @@ internal static class Program
             "Card selection must preserve metadata scroll position, bounds and checkbox controls");
         list.SelectedIndices.Clear();
         list.Items[2].Selected = true;
-        Assert(Control<Label>(form, "rushHelp").Visible && layouts > 0 && form.GetCard().type == rush.type,
-            "Entering Rush must still arrange and display its help and type bits");
-        layouts = 0;
+        Assert(layouts == 0 && genres.Bounds == bounds && genres.AutoScrollPosition == scroll && form.GetCard().type == rush.type,
+            "Entering Rush must preserve the metadata layout, scroll position and selected type bits");
         form.SetCard(rush);
         Assert(layouts == 0, "Selecting another Rush card must reuse the Rush layout");
         list.SelectedIndices.Clear();
         list.Items[1].Selected = true;
-        Assert(!Control<Label>(form, "rushHelp").Visible && layouts > 0,
-            "Leaving Rush must hide its help and reclaim the space");
-        layouts = 0;
+        Assert(layouts == 0 && genres.Bounds == bounds, "Leaving Rush must keep the same metadata layout");
         form.InitControl(config);
         Assert(layouts > 0 && genres.Controls.Count == config.dicCardcategorys.Count,
             "Reloading language/configuration must still measure newly created checkboxes");
         form.Close();
-        Console.WriteLine("PASS: card selection reuses stable metadata layout and scroll state; Rush transitions and configuration reloads still reflow.");
+        Console.WriteLine("PASS: Standard and Rush selections share stable metadata layout and scrolling; configuration reloads remeasure controls.");
     }
 
     private static void VerifyGamePaths()
@@ -327,12 +324,8 @@ internal static class Program
             Assert(Control<ListBox>(form, "lb_scripttext").Height >= 48 && Control<TextBox>(form, "tb_edittext").Height >= 48,
                 "String list and selected-string editor must keep usable space");
             Assert(form.GetCard().category == 0x800000001L, "High Genre bits must survive reflow");
-            if (scenario.Item4)
-            {
-                var help = Control<Label>(form, "rushHelp");
-                Assert(help.Height >= help.GetPreferredSize(new System.Drawing.Size(help.Width, 0)).Height,
-                    "Rush help must fit completely in the reserved section");
-            }
+            Assert(Control<Label>(form, "lb_tiptexts").Top == genres.Bottom + 3,
+                scenario.Item1 + ": Strings must follow Genre directly in both formats");
             if (scenario.Item1 == "Default")
                 Assert(types.Height > 120 && genres.Height > 150,
                     "Default layout must reclaim the empty flag region for Card Type and Genre");
