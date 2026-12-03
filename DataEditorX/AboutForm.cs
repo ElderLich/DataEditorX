@@ -74,7 +74,7 @@ namespace DataEditorX
             Label subtitle = new()
             {
                 AutoSize = true,
-                Text = "MDPro3 card database and Lua script editor",
+                Text = "MDPro4 card database and Lua script editor",
                 Margin = new Padding(0, 4, 0, 0)
             };
 

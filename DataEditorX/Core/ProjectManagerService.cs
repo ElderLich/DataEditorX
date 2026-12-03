@@ -36,7 +36,7 @@ namespace DataEditorX.Core
         {
             string expansions = Path.Combine(root, "Expansions");
             string picture = Path.Combine(root, "Picture");
-            string mdpro3Data = Path.Combine(root, "MDPro3_Data");
+            string gameData = GetGameDataDirectory(root);
 
             return new ProjectInstallPaths(
                 root,
@@ -45,7 +45,14 @@ namespace DataEditorX.Core
                 Path.Combine(picture, "Closeup"),
                 Path.Combine(picture, "Art2"),
                 Path.Combine(picture, "OverFrame"),
-                Path.Combine(mdpro3Data, "StandaloneWindows64", "MonsterCutin2"));
+                Path.Combine(gameData, "StandaloneWindows64", "MonsterCutin2"));
+        }
+
+        internal static string GetGameDataDirectory(string root)
+        {
+            string current = Path.Combine(root, "MDPro4_Data");
+            string legacy = Path.Combine(root, "MDPro3_Data");
+            return Directory.Exists(current) || !Directory.Exists(legacy) ? current : legacy;
         }
 
         public static string GetDefaultPackageName(string customProjectDirectory)
@@ -135,7 +142,7 @@ namespace DataEditorX.Core
                 count += AddFiles(archive, entryNames, paths.OverFrame, "*", "Picture/OverFrame", SearchOption.AllDirectories, IsImage, allowMissingSource: true);
                 count += AddFiles(archive, entryNames, paths.OverFrame, "*", "pics/overframe", SearchOption.AllDirectories, IsImage, allowMissingSource: true);
                 count += AddFiles(archive, entryNames, Path.Combine(paths.Root, "Deck"), "*.ydk", "pack", SearchOption.TopDirectoryOnly, allowMissingSource: true);
-                count += AddFiles(archive, entryNames, paths.MonsterCutin2, "*", "MDPro3_Data/StandaloneWindows64/MonsterCutin2", SearchOption.AllDirectories, _ => true, allowMissingSource: true);
+                count += AddFiles(archive, entryNames, paths.MonsterCutin2, "*", Path.GetRelativePath(paths.Root, paths.MonsterCutin2), SearchOption.AllDirectories, _ => true, allowMissingSource: true);
             }
 
             if (count == 0)
@@ -157,7 +164,7 @@ namespace DataEditorX.Core
 
         public void InstallVoicePack(string voicePackDirectory, string mdpro3Directory)
         {
-            ValidateDirectory(mdpro3Directory, "MDPro3 directory");
+            ValidateDirectory(mdpro3Directory, "MDPro4 directory");
             ValidateDirectory(voicePackDirectory, "custom voice pack directory");
 
             log("Installing custom voice pack...", ProjectManagerLogLevel.Info);
@@ -202,7 +209,7 @@ namespace DataEditorX.Core
 
         public void UninstallVoicePack(string voicePackDirectory, string mdpro3Directory)
         {
-            ValidateDirectory(mdpro3Directory, "MDPro3 directory");
+            ValidateDirectory(mdpro3Directory, "MDPro4 directory");
             ValidateDirectory(voicePackDirectory, "custom voice pack directory");
 
             log("Uninstalling custom voice pack...", ProjectManagerLogLevel.Info);
@@ -254,25 +261,22 @@ namespace DataEditorX.Core
 
         public void RestartMdPro3(string mdpro3Directory)
         {
-            ValidateDirectory(mdpro3Directory, "MDPro3 directory");
+            ValidateDirectory(mdpro3Directory, "MDPro4 directory");
 
-            string executablePath = Path.Combine(mdpro3Directory, "MDPro3.exe");
-            if (!File.Exists(executablePath))
-            {
-                throw new InvalidOperationException($"MDPro3.exe was not found at '{executablePath}'.");
-            }
+            string executablePath = FindGameExecutable(mdpro3Directory);
 
-            foreach (Process process in Process.GetProcessesByName("MDPro3"))
+            foreach (Process running in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(executablePath)))
             {
+                using Process process = running;
                 try
                 {
                     process.Kill();
                     process.WaitForExit(5000);
-                    log($"Closed running MDPro3 process: {process.Id}", ProjectManagerLogLevel.Success);
+                    log($"Closed running MDPro4 process: {process.Id}", ProjectManagerLogLevel.Success);
                 }
                 catch (Exception ex)
                 {
-                    log($"Failed to close MDPro3 process {process.Id}: {ex.Message}", ProjectManagerLogLevel.Warning);
+                    log($"Failed to close MDPro4 process {process.Id}: {ex.Message}", ProjectManagerLogLevel.Warning);
                 }
             }
 
@@ -281,17 +285,30 @@ namespace DataEditorX.Core
                 WorkingDirectory = mdpro3Directory,
                 UseShellExecute = true
             });
-            log($"Started MDPro3 from {executablePath}", ProjectManagerLogLevel.Success);
+            log($"Started MDPro4 from {executablePath}", ProjectManagerLogLevel.Success);
+        }
+
+        internal static string FindGameExecutable(string directory)
+        {
+            foreach (string name in new[] { "MDPro4.exe", "MDPro3.exe" })
+            {
+                string path = Path.Combine(directory, name);
+                if (File.Exists(path))
+                {
+                    return path;
+                }
+            }
+            throw new InvalidOperationException($"The MDPro4 game executable was not found in '{directory}'.");
         }
 
         private void ValidateProjectRoots(string mdpro3Directory, string customProjectDirectory)
         {
-            ValidateDirectory(mdpro3Directory, "MDPro3 directory");
+            ValidateDirectory(mdpro3Directory, "MDPro4 directory");
             ValidateDirectory(customProjectDirectory, "custom project directory");
 
             if (SamePath(mdpro3Directory, customProjectDirectory))
             {
-                throw new InvalidOperationException("The MDPro3 directory and custom project directory cannot be the same.");
+                throw new InvalidOperationException("The MDPro4 directory and custom project directory cannot be the same.");
             }
         }
 
@@ -642,6 +659,16 @@ namespace DataEditorX.Core
         private string DestinationFor(string sourcePath)
         {
             string relativePath = Path.GetRelativePath(sourceDirectory, sourcePath);
+            int separator = relativePath.IndexOf(Path.DirectorySeparatorChar);
+            if (separator > 0)
+            {
+                string topFolder = relativePath[..separator];
+                if (topFolder.Equals("MDPro4_Data", StringComparison.OrdinalIgnoreCase)
+                    || topFolder.Equals("MDPro3_Data", StringComparison.OrdinalIgnoreCase))
+                {
+                    return Path.Combine(ProjectManagerService.GetGameDataDirectory(destinationDirectory), relativePath[(separator + 1)..]);
+                }
+            }
             return Path.Combine(destinationDirectory, relativePath);
         }
 

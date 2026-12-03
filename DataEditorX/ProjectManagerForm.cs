@@ -75,10 +75,10 @@ namespace DataEditorX
             TableLayoutPanel layout = CreateDirectoryLayout();
             tbMdPro3Directory = CreateDirectoryTextBox();
             tbMdPro3Directory.TextChanged += MdPro3DirectoryTextChanged;
-            AddDirectoryRow(layout, 0, "MDPro3 Directory:", tbMdPro3Directory);
+            AddDirectoryRow(layout, 0, "MDPro4 Directory:", tbMdPro3Directory);
             tbMdPro3DataDirectory = CreateDirectoryTextBox();
             tbMdPro3DataDirectory.TextChanged += SharedDirectoryTextChanged;
-            AddDirectoryRow(layout, 1, "MDPro3 Data Directory:", tbMdPro3DataDirectory);
+            AddDirectoryRow(layout, 1, "MDPro4 Data Directory:", tbMdPro3DataDirectory);
 
             group.Controls.Add(layout);
             return group;
@@ -133,7 +133,7 @@ namespace DataEditorX
 
             Button installProject = CreateActionButton("Install", InstallProjectClick);
             Button uninstallProject = CreateActionButton("Uninstall", UninstallProjectClick);
-            Button restartMdPro3 = CreateActionButton("(Re-)start MDPro3", RestartMdPro3Click);
+            Button restartMdPro3 = CreateActionButton("(Re-)start MDPro4", RestartMdPro3Click);
             Button openCustomCdb = CreateActionButton("Open .cdb", OpenCustomCdbClick);
             Button openProjectFolder = CreateActionButton("Open Project Folder", OpenProjectFolderClick);
             Button packageProject = CreateActionButton("Package as .ypk", PackageProjectClick);
@@ -173,7 +173,7 @@ namespace DataEditorX
             };
             lvResolvedPaths.Columns.Add("Asset", 120);
             lvResolvedPaths.Columns.Add("Custom Project", 320);
-            lvResolvedPaths.Columns.Add("MDPro3", 320);
+            lvResolvedPaths.Columns.Add("MDPro4", 320);
             lvResolvedPaths.Resize += (_, _) => ResizePathColumns();
             pathsGroup.Controls.Add(lvResolvedPaths);
             layout.Controls.Add(pathsGroup, 0, 2);
@@ -598,7 +598,7 @@ namespace DataEditorX
                 AddExtension = true,
                 DefaultExt = "ypk",
                 FileName = ProjectManagerService.GetDefaultPackageName(customProjectDirectory),
-                Filter = "MDPro3 packages (*.ypk)|*.ypk|All files (*.*)|*.*",
+                Filter = "MDPro4 packages (*.ypk)|*.ypk|All files (*.*)|*.*",
                 FilterIndex = 1,
                 InitialDirectory = customProjectDirectory,
                 OverwritePrompt = true,

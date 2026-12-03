@@ -133,7 +133,7 @@ namespace DataEditorX
                 Name = "rushHelp",
                 Padding = new Padding(4),
                 Visible = false,
-                Text = "MDPro3 Rush IDs: 120000000–129999999.\r\n" +
+                Text = "MDPro4 Rush IDs: 120000000–129999999.\r\n" +
                        "Use Legend (0x8) and Maximum (0x8000) in Card Types.\r\n" +
                        "Keep the RD/... pack line and MAXIMUM ATK line in the description."
             };
@@ -156,7 +156,7 @@ namespace DataEditorX
             cb_cardrule.SelectedIndexChanged += (_, _) => UpdateFormatControls();
             var formatTips = new ToolTip(components ??= new System.ComponentModel.Container());
             formatTips.SetToolTip(cb_cardrule,
-                "Rush selects the MDPro3 Rush ID range. Existing OT values are preserved; new Rush cards use Custom (4), matching the Rush database.");
+                "Rush selects the MDPro4 Rush ID range. Existing OT values are preserved; new Rush cards use Custom (4), matching the Rush database.");
             title = Text;
             nowCdbFile = "";
             cmdManager.UndoStateChanged += delegate (bool val)
@@ -1263,7 +1263,7 @@ namespace DataEditorX
         {
             if (GetSelect(cb_cardrule) == (long)Core.Info.CardRule.RUSH && !GetCard().IsRushDuelCard)
             {
-                MyMsg.Warning("MDPro3 identifies Rush cards by IDs from 120000000 to 129999999. Enter an ID in that range to save a Rush card.");
+                MyMsg.Warning("MDPro4 identifies Rush cards by IDs from 120000000 to 129999999. Enter an ID in that range to save a Rush card.");
                 tb_cardcode.Focus();
                 return false;
             }
@@ -2359,7 +2359,7 @@ namespace DataEditorX
                     }
                     else
                     {
-                        message += "\n\nMDPro3 Directory is not configured, so the entry was not synced.";
+                        message += "\n\nMDPro4 Directory is not configured, so the entry was not synced.";
                     }
 
                     MyMsg.Show(message);
@@ -2406,7 +2406,7 @@ namespace DataEditorX
                     }
                     else
                     {
-                        message += "\n\nMDPro3 Directory is not configured, so the entry was not synced.";
+                        message += "\n\nMDPro4 Directory is not configured, so the entry was not synced.";
                     }
 
                     MyMsg.Show(message);

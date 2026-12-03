@@ -64,6 +64,7 @@ internal static class Program
             VerifyLegacyMetadataWithoutExtraControls(root);
             VerifyThemeReadability();
             VerifyThemePreview();
+            VerifyGamePaths();
             UpdateMetadataTests.Run();
             UpdateDownloadTests.Run();
             UpdateDialogTests.Run();
@@ -126,6 +127,34 @@ internal static class Program
             "Reloading language/configuration must still measure newly created checkboxes");
         form.Close();
         Console.WriteLine("PASS: card selection reuses stable metadata layout and scroll state; Rush transitions and configuration reloads still reflow.");
+    }
+
+    private static void VerifyGamePaths()
+    {
+        Type service = typeof(ProjectManagerForm).Assembly.GetType("DataEditorX.Core.ProjectManagerService", true)!;
+        var executable = service.GetMethod("FindGameExecutable", BindingFlags.Static | BindingFlags.NonPublic)!;
+        var paths = service.GetMethod("BuildPaths")!;
+        string root = Directory.CreateTempSubdirectory("dataeditor-game-paths-").FullName;
+        try
+        {
+            foreach (string game in new[] { "MDPro3", "MDPro4" })
+            {
+                string exe = Path.Combine(root, game + ".exe");
+                File.WriteAllBytes(exe, Array.Empty<byte>());
+                string cutins = Path.Combine(root, game + "_Data", "StandaloneWindows64", "MonsterCutin2");
+                Directory.CreateDirectory(cutins);
+                var result = paths.Invoke(null, new object[] { root })!;
+                Assert((string)result.GetType().GetProperty("MonsterCutin2")!.GetValue(result)! == cutins,
+                    "Project Manager must use the installed data folder and prefer MDPro4 when both exist.");
+                Assert((string)executable.Invoke(null, new object[] { root })! == exe,
+                    "Restart must select the installed executable and prefer MDPro4 when both exist.");
+            }
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+        Console.WriteLine("PASS: MDPro4 and legacy installations resolve their executables and cut-in folders.");
     }
 
     private static void VerifyDockedMetadataLayout(string root)

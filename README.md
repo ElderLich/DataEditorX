@@ -1,9 +1,9 @@
 # DataEditorX
-DataEditorX is a card database and Lua script editor for ygopro, MDPro3, and custom card projects.
+DataEditorX is a card database and Lua script editor for ygopro, MDPro4, and custom card projects.
 
 ## Downloads
-* Windows 32-bit: https://github.com/ElderLich/DataEditorX/releases/download/MDPro3/DataEditorX_win32.zip
-* Windows 64-bit: https://github.com/ElderLich/DataEditorX/releases/download/MDPro3/DataEditorX_win64.zip
+* [Download for Windows 32-bit](https://github.com/ElderLich/DataEditorX/releases/download/MDPro3/DataEditorX_win32.zip)
+* [Download for Windows 64-bit](https://github.com/ElderLich/DataEditorX/releases/download/MDPro3/DataEditorX_win64.zip)
 
 ## Requirements
 Install the [.NET 9 Desktop Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/9.0) if Windows cannot start the app.
@@ -13,27 +13,27 @@ Install the [.NET 9 Desktop Runtime](https://dotnet.microsoft.com/en-us/download
 * Compare, copy, paste, add, modify, and delete card records across databases.
 * Edit Lua scripts with syntax highlighting, autocomplete, constants, function hints, card names, setnames, and counter tooltips.
 * Switch between light, dark, and custom theme profiles from `View -> Theme`; theme choices are saved.
-* Manage MDPro3 custom card projects from `Workspace -> Project Manager`.
+* Manage MDPro4 custom card projects from `Workspace -> Project Manager`.
 * Add custom archetypes and counters through the editor menu, with duplicate ID checks against bundled and project `strings.conf` files.
 * Check for updates in-app and install downloaded release zips without manually replacing files.
 
 ## Project Manager
 Open `Workspace -> Project Manager` to configure:
-* `MDPro3 Directory`
-* `MDPro3 Data Directory`
+* `MDPro4 Directory`
+* `MDPro4 Data Directory`
 * `Custom Project Directory`
 * `Voice Pack Directory`
 
 Directory fields keep the latest five paths for faster switching between projects.
 
-The Custom Project tab can install, uninstall, restart MDPro3, open the current custom `.cdb`, and enable active sync. The resolved path list shows where card databases, scripts, pictures and overframe images will be read or written.
+The Custom Project tab can install, uninstall, restart MDPro4, open the current custom `.cdb`, and enable active sync. The resolved path list shows where card databases, scripts, pictures and overframe images will be read or written.
 
 The integrated Project Manager was co-created with BullyWiiPlaza, bringing the custom-card manager workflow directly into DataEditorX.
 
 ## Archetypes and Counters
 Use `Add Archetype` or `Add Counter` from the DataEditor menu bar.
 
-Enter a hexadecimal ID, for example `fae` or `0xfae`, then enter the display name. DataEditorX checks bundled `data/lua/strings.conf`, the custom project `Expansions/strings.conf`, and the MDPro3 `Expansions/strings.conf` before saving.
+Enter a hexadecimal ID, for example `fae` or `0xfae`, then enter the display name. DataEditorX checks bundled `data/lua/strings.conf`, the custom project `Expansions/strings.conf`, and the MDPro4 `Expansions/strings.conf` before saving.
 
 New entries are written to the custom project:
 
@@ -41,10 +41,10 @@ New entries are written to the custom project:
 <Custom Project>/Expansions/strings.conf
 ```
 
-If an MDPro3 directory is configured, that `strings.conf` is synced to:
+If an MDPro4 directory is configured, that `strings.conf` is synced to:
 
 ```text
-<MDPro3>/Expansions/strings.conf
+<MDPro4>/Expansions/strings.conf
 ```
 
 ## Themes
@@ -75,13 +75,13 @@ Each line in `language_english.txt` and `cardinfo_english.txt` is separated by a
 * Original author: [purerosefallen/DataEditorX](https://github.com/purerosefallen/DataEditorX)
 * Based on the [Lyris12 fork](https://github.com/Lyris12/DataEditorX).
 * Project Manager co-created with BullyWiiPlaza.
-* Maintained for MDPro3 custom card workflows by [ElderLich](https://github.com/ElderLich/DataEditorX).
+* Maintained for MDPro4 custom card workflows by [ElderLich](https://github.com/ElderLich/DataEditorX).
 
 ## Rush Duel cards
 
-Choose **Rush** in the top Rule selector to search or edit MDPro3 Rush cards. The selector follows MDPro3's card ID range (`120000000`–`129999999`). Source Rush databases use `ot = 4`; existing OT values are preserved and newly created Rush cards use 4. The editor does not write the client-only `0x100` pool filter into official card records.
+Choose **Rush** in the top Rule selector to search or edit MDPro4 Rush cards. The selector follows MDPro4's card ID range (`120000000`–`129999999`). Source Rush databases use `ot = 4`; existing OT values are preserved and newly created Rush cards use 4. The editor does not write the client-only `0x100` pool filter into official card records.
 
-Use **Legend** (`0x8`) and **Maximum** (`0x8000`) in Card Types. Rush races, including Cyborg, round-trip without signed integer truncation. Preserve the `RD/...` pack line and any `MAXIMUM ATK = ...` line at the beginning of the description; MDPro3 reads those display details from the text. Maximum summoning behavior still belongs in the Lua script.
+Use **Legend** (`0x8`) and **Maximum** (`0x8000`) in Card Types. Rush races, including Cyborg, round-trip without signed integer truncation. Preserve the `RD/...` pack line and any `MAXIMUM ATK = ...` line at the beginning of the description; MDPro4 reads those display details from the text. Maximum summoning behavior still belongs in the Lua script.
 
 Rush Duel uses the top **Rule** selector. Card editing shows the standard and Rush card fields without a separate flags or Support panel.
 
