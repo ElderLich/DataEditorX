@@ -761,8 +761,8 @@ namespace DataEditorX
                     && profile.Equals(ThemeManager.CurrentProfileName, StringComparison.OrdinalIgnoreCase);
             }
 
-            ThemeManager.ApplyControlTree(this);
             ThemeManager.ApplyDockPanel(dockPanel);
+            ThemeManager.ApplyControlTree(this);
 
             foreach (DockContent dc in dockPanel.Contents.Cast<DockContent>())
             {

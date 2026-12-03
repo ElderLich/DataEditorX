@@ -197,23 +197,52 @@ namespace DataEditorX.Config
             return index % 2 == 0 ? palette.ListEvenBackColor : palette.ListOddBackColor;
         }
 
-        public static void ApplyDockPanel(DockPanel dockPanel)
+        public static void ApplyDockPanel(DockPanel dockPanel) => ApplyDockPanel(dockPanel, CurrentPalette);
+
+        public static void ApplyDockPanel(DockPanel dockPanel, ThemePalette palette)
         {
             if (dockPanel == null)
             {
                 return;
             }
 
-            ThemePalette palette = CurrentPalette;
-            if (dockPanel.Contents.Count == 0)
+            bool usesRequestedTheme = palette.IsDark
+                ? dockPanel.Theme is VS2015DarkTheme
+                : dockPanel.Theme is VS2015LightTheme;
+            if (!usesRequestedTheme)
             {
+                ThemeBase nextTheme = palette.IsDark ? new VS2015DarkTheme() : new VS2015LightTheme();
+                IDockContent[] contents = dockPanel.Contents.ToArray();
+                using var layout = new MemoryStream();
+                if (contents.Length > 0) dockPanel.SaveAsXml(layout, System.Text.Encoding.UTF8);
+                var expanded = dockPanel.ActiveAutoHideContent;
+                var active = dockPanel.ActiveContent;
+                var focused = active?.DockHandler.Form.ActiveControl;
+                bool restoreFocus = focused?.ContainsFocus == true;
+                dockPanel.SuspendLayout(true);
                 try
                 {
-                    dockPanel.Theme = palette.IsDark ? new VS2015DarkTheme() : new VS2015LightTheme();
+                    // DockPanel Suite requires empty panes before replacing the chrome.
+                    // Detach the live forms so neither closing nor reloading a document is involved.
+                    foreach (var content in contents) content.DockHandler.DockPanel = null;
+                    foreach (var window in dockPanel.FloatWindows.ToArray()) window.Dispose();
+                    dockPanel.Theme = nextTheme;
+                    if (contents.Length > 0)
+                    {
+                        layout.Position = 0;
+                        int index = 0;
+                        // The serializer writes and restores Contents in ID order.
+                        // Persist strings alone would conflate two open editors of the same type.
+                        dockPanel.LoadFromXml(layout, _ => contents[index++]);
+                    }
                 }
-                catch (InvalidOperationException)
+                finally
                 {
+                    dockPanel.ResumeLayout(true, true);
                 }
+                if (active != null && dockPanel.ActiveContent != active) active.DockHandler.Activate();
+                if (expanded != null) dockPanel.ActiveAutoHideContent = expanded;
+                if (restoreFocus && focused.CanFocus) focused.Focus();
             }
 
             dockPanel.DockBackColor = palette.DockBackColor;
@@ -265,7 +294,8 @@ namespace DataEditorX.Config
         // Apply an in-memory palette without changing the saved user preference.
         public static void ApplyControlTree(Control control, ThemePalette palette)
         {
-            if (control == null)
+            // DockPanel owns its internal panes and tab strips. MainForm themes each open document.
+            if (control == null || control is DockPanel)
             {
                 return;
             }

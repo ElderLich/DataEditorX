@@ -64,6 +64,7 @@ internal static class Program
             VerifyLegacyMetadataWithoutExtraControls(root);
             ThemeSwitchTests.Run();
             VerifyThemeReadability();
+            DockThemeTests.Run(root);
             VerifyThemePreview();
             VerifyGamePaths();
             UpdateMetadataTests.Run();
@@ -176,6 +177,7 @@ internal static class Program
             host.ClientSize = new System.Drawing.Size(scenario.Item2, scenario.Item3);
             Application.DoEvents();
             ThemeManager.ApplyControlTree(host, ThemeManager.GetPalette(ThemeManager.ProfilePaper));
+            ThemeManager.ApplyControlTree(form, ThemeManager.GetPalette(ThemeManager.ProfilePaper));
             VerifyCardLabels(form, scenario.Item1);
             var column = Control<Panel>(form, "metadataColumn");
             var genres = Control<FlowLayoutPanel>(form, "pl_category");
