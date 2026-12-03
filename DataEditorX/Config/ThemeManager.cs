@@ -29,7 +29,14 @@ namespace DataEditorX.Config
         public static IReadOnlyList<string> ProfileNames { get; } =
             new[] { ProfileLight, ProfileDark, ProfileAliceLight, ProfileMidnight, ProfileNord, ProfilePlum, ProfileForest, ProfileSandstone, ProfilePaper, ProfileCustom };
 
-        public static ThemePalette LightPalette { get; } = new()
+        public static ThemePalette LightPalette => SystemInformation.HighContrast ? SystemLightPalette : NeutralLightPalette;
+
+        private static ThemePalette NeutralLightPalette { get; } = CreatePalette(
+            ProfileLight, false, "#E9EDF0", "#F2F4F5", "#FFFFFF", "#E4EAED",
+            "#273239", "#4A5962", "#175E82", "#7D8B94", "#FCFDFD",
+            header: "#D9E3E8", alternateRow: "#F5F7F8");
+
+        private static ThemePalette SystemLightPalette { get; } = new()
         {
             Name = ProfileLight,
             UsesOriginalColors = true,
@@ -38,85 +45,62 @@ namespace DataEditorX.Config
             InputBackColor = SystemColors.Window,
             MenuBackColor = SystemColors.Menu,
             ButtonBackColor = SystemColors.Control,
-            HeaderBackColor = LightHeaderBackColor,
+            HeaderBackColor = SystemColors.Control,
             TextColor = SystemColors.WindowText,
-            MutedTextColor = SystemColors.GrayText,
+            MutedTextColor = SystemColors.ControlText,
             BorderColor = SystemColors.ControlDark,
-            AccentColor = Color.FromArgb(0, 122, 204),
-            ListEvenBackColor = Color.GhostWhite,
-            ListOddBackColor = Color.White,
-            DockBackColor = Color.FromArgb(238, 238, 242),
-            CodeBackColor = Color.White,
-            CodeIndentBackColor = Color.White,
-            CodeLineNumberColor = Color.Maroon,
+            AccentColor = SystemColors.Highlight,
+            ListEvenBackColor = SystemColors.Window,
+            ListOddBackColor = SystemColors.Window,
+            DockBackColor = SystemColors.Control,
+            CodeBackColor = SystemColors.Window,
+            CodeIndentBackColor = SystemColors.Window,
+            CodeLineNumberColor = SystemColors.WindowText,
             IsDark = false
         };
 
-        public static ThemePalette DarkPalette { get; } = new()
-        {
-            Name = ProfileDark,
-            FormBackColor = Color.FromArgb(30, 30, 30),
-            SurfaceBackColor = Color.FromArgb(37, 37, 38),
-            InputBackColor = Color.FromArgb(45, 45, 48),
-            MenuBackColor = Color.FromArgb(45, 45, 48),
-            ButtonBackColor = Color.FromArgb(62, 62, 66),
-            HeaderBackColor = Color.FromArgb(63, 63, 70),
-            TextColor = Color.FromArgb(241, 241, 241),
-            MutedTextColor = Color.FromArgb(200, 200, 200),
-            BorderColor = Color.FromArgb(80, 80, 84),
-            AccentColor = Color.FromArgb(0, 122, 204),
-            ListEvenBackColor = Color.FromArgb(45, 45, 48),
-            ListOddBackColor = Color.FromArgb(37, 37, 38),
-            DockBackColor = Color.FromArgb(30, 30, 30),
-            CodeBackColor = Color.FromArgb(30, 30, 30),
-            CodeIndentBackColor = Color.FromArgb(30, 30, 30),
-            CodeLineNumberColor = Color.FromArgb(200, 200, 200),
-            IsDark = true
-        };
+        public static ThemePalette DarkPalette { get; } = CreatePalette(
+            ProfileDark, true, "#20252A", "#282E34", "#303840", "#38444E",
+            "#DFE5E8", "#AFBDC5", "#89BCDA", "#606F7A", "#23292F");
 
-        public static ThemePalette AliceLightPalette { get; } = new()
-        {
-            Name = ProfileAliceLight,
-            FormBackColor = Color.FromArgb(246, 250, 255),
-            SurfaceBackColor = Color.FromArgb(239, 247, 255),
-            InputBackColor = Color.White,
-            MenuBackColor = Color.FromArgb(231, 241, 252),
-            ButtonBackColor = Color.FromArgb(231, 241, 252),
-            HeaderBackColor = Color.FromArgb(201, 226, 255),
-            TextColor = Color.FromArgb(24, 34, 45),
-            MutedTextColor = Color.FromArgb(90, 103, 117),
-            BorderColor = Color.FromArgb(162, 190, 220),
-            AccentColor = Color.FromArgb(39, 126, 201),
-            ListEvenBackColor = Color.AliceBlue,
-            ListOddBackColor = Color.White,
-            DockBackColor = Color.FromArgb(238, 246, 255),
-            CodeBackColor = Color.FromArgb(252, 254, 255),
-            CodeIndentBackColor = Color.FromArgb(239, 247, 255),
-            CodeLineNumberColor = Color.FromArgb(64, 97, 126),
-            IsDark = false
-        };
+        public static ThemePalette AliceLightPalette { get; } = CreatePalette(
+            ProfileAliceLight, false, "#DEEBF5", "#EDF5FA", "#FBFDFF", "#DEEDF6",
+            "#1C384B", "#445E70", "#19628B", "#758D9E", "#F8FCFF",
+            header: "#D0E4F0", alternateRow: "#F0F7FB");
 
         public static ThemePalette MidnightPalette { get; } = CreatePalette(
-            ProfileMidnight, true, "#111827", "#1B263B", "#202E46", "#304666", "#E5EDF9", "#A9B8D0", "#7DCFFF", "#48617D", "#131D30");
+            ProfileMidnight, true, "#161B29", "#1C2436", "#242E43", "#2E3B52",
+            "#E0E7F5", "#AFBDD3", "#9AC3FF", "#6A7C96", "#192131",
+            header: "#34435D", alternateRow: "#212A3C");
 
         public static ThemePalette NordPalette { get; } = CreatePalette(
-            ProfileNord, true, "#2E3440", "#353E4B", "#3B4554", "#465669", "#ECEFF4", "#C1CEDD", "#88C0D0", "#61738A", "#2E3440");
+            ProfileNord, true, "#252E37", "#2F3943", "#36424C", "#414F5C",
+            "#E1E9EB", "#BFCDD1", "#99CFD1", "#7B8E99", "#2C353D",
+            header: "#435460", alternateRow: "#333E48");
 
         public static ThemePalette PlumPalette { get; } = CreatePalette(
-            ProfilePlum, true, "#241D30", "#30273E", "#392F49", "#4D3C65", "#F4EAFB", "#C4B4D2", "#C7A5FF", "#78628B", "#282033");
+            ProfilePlum, true, "#271F2D", "#302736", "#3B3042", "#493B4E",
+            "#EEE4EC", "#D4BFCD", "#E2ADCF", "#907B91", "#2C2331",
+            header: "#524052", alternateRow: "#382D3E");
 
         public static ThemePalette ForestPalette { get; } = CreatePalette(
-            ProfileForest, true, "#142923", "#1C352C", "#244136", "#305846", "#E5F4E9", "#AECBB8", "#7BDFC0", "#537F68", "#152B24");
+            ProfileForest, true, "#1B2622", "#23322C", "#2B3C35", "#374A40",
+            "#E0E9E1", "#BECDBE", "#A6CCA5", "#778E7D", "#202E28",
+            header: "#3A5044", alternateRow: "#283831");
 
         public static ThemePalette SandstonePalette { get; } = CreatePalette(
-            ProfileSandstone, false, "#F2EBDD", "#FAF5EB", "#FFFDF7", "#E4D5BB", "#332D23", "#6C5B45", "#946022", "#BDA987", "#FFFBF2");
+            ProfileSandstone, false, "#E8DECE", "#F2EADC", "#FCF7ED", "#EBDCC6",
+            "#40352A", "#655442", "#875527", "#95816B", "#FDFAF3",
+            header: "#E4D2B9", alternateRow: "#F6EEDF");
 
         public static ThemePalette PaperPalette { get; } = CreatePalette(
-            ProfilePaper, false, "#EEF0F4", "#F5F6F9", "#FFFFFF", "#DDE5F2", "#243247", "#58677C", "#245EAA", "#A7B6CC", "#FFFFFF");
+            ProfilePaper, false, "#E4E5DF", "#F0F0E9", "#FAFAF3", "#E4E6DD",
+            "#323730", "#535B50", "#52664D", "#87907E", "#FAF9F1",
+            header: "#DDDFD5", alternateRow: "#F4F5ED");
 
         private static ThemePalette CreatePalette(string name, bool dark, string background,
             string surface, string input, string elevated, string text, string muted,
-            string accent, string border, string code)
+            string accent, string border, string code, string header = null, string alternateRow = null)
         {
             Color C(string hex) => ColorTranslator.FromHtml(hex);
             return new ThemePalette
@@ -125,9 +109,9 @@ namespace DataEditorX.Config
                 FormBackColor = C(background), DockBackColor = C(background),
                 SurfaceBackColor = C(surface), MenuBackColor = C(surface),
                 InputBackColor = C(input), ButtonBackColor = C(elevated),
-                HeaderBackColor = C(elevated), TextColor = C(text),
+                HeaderBackColor = C(header ?? elevated), TextColor = C(text),
                 MutedTextColor = C(muted), AccentColor = C(accent), BorderColor = C(border),
-                ListEvenBackColor = C(input), ListOddBackColor = C(surface),
+                ListEvenBackColor = C(input), ListOddBackColor = C(alternateRow ?? surface),
                 CodeBackColor = C(code), CodeIndentBackColor = C(surface), CodeLineNumberColor = C(muted)
             };
         }
@@ -643,6 +627,10 @@ namespace DataEditorX.Config
             public Color MutedTextColor { get; set; }
             public Color BorderColor { get; set; }
             public Color AccentColor { get; set; }
+            public Color SelectionBackColor => Color.FromArgb(
+                (3 * InputBackColor.R + AccentColor.R) / 4,
+                (3 * InputBackColor.G + AccentColor.G) / 4,
+                (3 * InputBackColor.B + AccentColor.B) / 4);
             public Color ListEvenBackColor { get; set; }
             public Color ListOddBackColor { get; set; }
             public Color DockBackColor { get; set; }

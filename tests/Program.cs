@@ -64,6 +64,7 @@ internal static class Program
             VerifyLegacyMetadataWithoutExtraControls(root);
             ThemeSwitchTests.Run();
             VerifyThemeReadability();
+            ThemePaletteTests.Run();
             DockThemeTests.Run(root);
             VerifyThemePreview();
             VerifyGamePaths();
@@ -502,7 +503,7 @@ internal static class Program
         Console.WriteLine("PASS: theme switching retains Lua/Rush highlighting, readable syntax and a visible caret without saving preferences.");
     }
 
-    private static double Contrast(System.Drawing.Color a, System.Drawing.Color b)
+    internal static double Contrast(System.Drawing.Color a, System.Drawing.Color b)
     {
         double Luminance(System.Drawing.Color color)
         {
