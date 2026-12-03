@@ -1,4 +1,5 @@
 using FastColoredTextBoxNS;
+using System.ComponentModel;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using WeifenLuo.WinFormsUI.Docking;
@@ -297,12 +298,17 @@ namespace DataEditorX.Config
 
         private static ControlThemeState CreateControlState(Control control)
         {
+            // An unassigned color follows its parent, which may already be themed.
+            // Color.Empty restores that inheritance even for controls added later.
+            var properties = TypeDescriptor.GetProperties(control);
             ControlThemeState state = new()
             {
-                BackColor = control.BackColor,
-                ForeColor = control.ForeColor
+                BackColor = properties[nameof(Control.BackColor)].ShouldSerializeValue(control) ? control.BackColor : Color.Empty,
+                ForeColor = properties[nameof(Control.ForeColor)].ShouldSerializeValue(control) ? control.ForeColor : Color.Empty
             };
 
+            if (control is FastColoredTextBox textBox)
+                FastTextBoxStates.GetValue(textBox, CreateFastTextBoxState);
             if (control is ButtonBase buttonBase)
             {
                 state.UseVisualStyleBackColor = buttonBase.UseVisualStyleBackColor;
@@ -383,7 +389,6 @@ namespace DataEditorX.Config
 
         private static void ApplyFastTextBox(FastColoredTextBox textBox, ThemePalette palette)
         {
-            _ = FastTextBoxStates.GetValue(textBox, CreateFastTextBoxState);
             textBox.BackColor = palette.CodeBackColor;
             textBox.ForeColor = palette.TextColor;
             textBox.IndentBackColor = palette.CodeIndentBackColor;
@@ -400,13 +405,11 @@ namespace DataEditorX.Config
         private static void RestoreFastTextBox(FastColoredTextBox textBox)
         {
             FastTextBoxThemeState state = FastTextBoxStates.GetValue(textBox, CreateFastTextBoxState);
-            textBox.BackColor = state.BackColor;
-            textBox.ForeColor = state.ForeColor;
             textBox.IndentBackColor = state.IndentBackColor;
             textBox.LineNumberColor = state.LineNumberColor;
             textBox.SelectionColor = state.SelectionColor;
             textBox.DisabledColor = state.DisabledColor;
-            textBox.CaretColor = state.ForeColor;
+            textBox.CaretColor = state.CaretColor;
             textBox.CurrentLineColor = state.CurrentLineColor;
             if (textBox.SyntaxHighlighter is MySyntaxHighlighter highlighter)
                 highlighter.ApplyTheme(textBox.BackColor);
@@ -417,8 +420,7 @@ namespace DataEditorX.Config
         {
             return new FastTextBoxThemeState
             {
-                BackColor = textBox.BackColor,
-                ForeColor = textBox.ForeColor,
+                CaretColor = textBox.CaretColor,
                 IndentBackColor = textBox.IndentBackColor,
                 LineNumberColor = textBox.LineNumberColor,
                 SelectionColor = textBox.SelectionColor,
@@ -432,8 +434,10 @@ namespace DataEditorX.Config
             ToolStripThemeState state = ToolStripStates.GetValue(toolStrip, CreateToolStripState);
             if (palette.UsesOriginalColors)
             {
-                toolStrip.Renderer = state.Renderer;
-                toolStrip.RenderMode = state.RenderMode;
+                if (state.RenderMode == ToolStripRenderMode.Custom)
+                    toolStrip.Renderer = state.Renderer;
+                else
+                    toolStrip.RenderMode = state.RenderMode;
             }
             else
             {
@@ -481,10 +485,11 @@ namespace DataEditorX.Config
 
         private static ToolStripItemThemeState CreateToolStripItemState(ToolStripItem item)
         {
+            var properties = TypeDescriptor.GetProperties(item);
             return new ToolStripItemThemeState
             {
-                BackColor = item.BackColor,
-                ForeColor = item.ForeColor
+                BackColor = properties[nameof(ToolStripItem.BackColor)].ShouldSerializeValue(item) ? item.BackColor : Color.Empty,
+                ForeColor = properties[nameof(ToolStripItem.ForeColor)].ShouldSerializeValue(item) ? item.ForeColor : Color.Empty
             };
         }
 
@@ -649,8 +654,7 @@ namespace DataEditorX.Config
 
         private sealed class FastTextBoxThemeState
         {
-            public Color BackColor { get; init; }
-            public Color ForeColor { get; init; }
+            public Color CaretColor { get; init; }
             public Color IndentBackColor { get; init; }
             public Color LineNumberColor { get; init; }
             public Color SelectionColor { get; init; }

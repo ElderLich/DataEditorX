@@ -62,6 +62,7 @@ internal static class Program
             VerifyDockedMetadataLayout(root);
             VerifyReferenceCompletions(root);
             VerifyLegacyMetadataWithoutExtraControls(root);
+            ThemeSwitchTests.Run();
             VerifyThemeReadability();
             VerifyThemePreview();
             VerifyGamePaths();
